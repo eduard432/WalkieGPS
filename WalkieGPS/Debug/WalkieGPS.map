@@ -14,6 +14,9 @@ Discarded input sections
  .text          0x00000000        0x0 main.o
  .data          0x00000000        0x0 main.o
  .bss           0x00000000        0x0 main.o
+ .text          0x00000000        0x0 NRF.o
+ .data          0x00000000        0x0 NRF.o
+ .bss           0x00000000        0x0 NRF.o
  .text          0x00000000        0x0 OLED.o
  .data          0x00000000        0x0 OLED.o
  .bss           0x00000000        0x0 OLED.o
@@ -88,6 +91,7 @@ Linker script and memory map
 
 LOAD C:/Program Files (x86)/Atmel/Studio/7.0/Packs/atmel/ATmega_DFP/1.7.374/gcc/dev/atmega32a/avr5/crtatmega32a.o
 LOAD main.o
+LOAD NRF.o
 LOAD OLED.o
 LOAD SPI.o
 LOAD TWI.o
@@ -288,29 +292,29 @@ END GROUP
  .text.__vector_10
                 0x000000f2       0x88 main.o
                 0x000000f2                __vector_10
- .text.NRF_WriteReg
-                0x0000017a       0x22 main.o
-                0x0000017a                NRF_WriteReg
- .text.NRF_WriteBuf
-                0x0000019c       0x50 main.o
-                0x0000019c                NRF_WriteBuf
- .text.NRF_ReadReg
-                0x000001ec       0x1a main.o
-                0x000001ec                NRF_ReadReg
- .text.NRF_Init_Base
-                0x00000206       0xb4 main.o
-                0x00000206                NRF_Init_Base
  .text.Set_RX_Mode
-                0x000002ba       0x2a main.o
-                0x000002ba                Set_RX_Mode
+                0x0000017a       0x2a main.o
+                0x0000017a                Set_RX_Mode
  .text.Set_TX_Mode
-                0x000002e4       0x2a main.o
-                0x000002e4                Set_TX_Mode
+                0x000001a4       0x2a main.o
+                0x000001a4                Set_TX_Mode
  .text.ADC_Init
-                0x0000030e        0xa main.o
-                0x0000030e                ADC_Init
- .text.main     0x00000318      0x176 main.o
-                0x00000318                main
+                0x000001ce        0xa main.o
+                0x000001ce                ADC_Init
+ .text.main     0x000001d8      0x176 main.o
+                0x000001d8                main
+ .text.NRF_WriteReg
+                0x0000034e       0x22 NRF.o
+                0x0000034e                NRF_WriteReg
+ .text.NRF_WriteBuf
+                0x00000370       0x50 NRF.o
+                0x00000370                NRF_WriteBuf
+ .text.NRF_ReadReg
+                0x000003c0       0x1a NRF.o
+                0x000003c0                NRF_ReadReg
+ .text.NRF_Init_Base
+                0x000003da       0xb4 NRF.o
+                0x000003da                NRF_Init_Base
  .text.OLED_Cmd
                 0x0000048e       0x22 OLED.o
                 0x0000048e                OLED_Cmd
@@ -379,7 +383,7 @@ END GROUP
  *(.data*)
  *(.gnu.linkonce.d*)
  *(.rodata)
- .rodata        0x00800060        0x5 main.o
+ .rodata        0x00800060        0x5 NRF.o
  *(.rodata*)
  .rodata.str1.1
                 0x00800065        0x6 main.o
@@ -455,6 +459,7 @@ END GROUP
  *(.comment)
  .comment       0x00000000       0x30 main.o
                                  0x31 (size before relaxing)
+ .comment       0x00000030       0x31 NRF.o
  .comment       0x00000030       0x31 OLED.o
  .comment       0x00000030       0x31 SPI.o
  .comment       0x00000030       0x31 TWI.o
@@ -479,69 +484,78 @@ END GROUP
 .debug_sfnames
  *(.debug_sfnames)
 
-.debug_aranges  0x00000000      0x108
+.debug_aranges  0x00000000      0x120
  *(.debug_aranges)
  .debug_aranges
-                0x00000000       0x60 main.o
+                0x00000000       0x40 main.o
  .debug_aranges
-                0x00000060       0x48 OLED.o
+                0x00000040       0x38 NRF.o
  .debug_aranges
-                0x000000a8       0x28 SPI.o
+                0x00000078       0x48 OLED.o
  .debug_aranges
-                0x000000d0       0x38 TWI.o
+                0x000000c0       0x28 SPI.o
+ .debug_aranges
+                0x000000e8       0x38 TWI.o
 
 .debug_pubnames
  *(.debug_pubnames)
 
-.debug_info     0x00000000     0x1469
+.debug_info     0x00000000     0x1555
  *(.debug_info .gnu.linkonce.wi.*)
  .debug_info    0x00000000      0x4e6 C:/Program Files (x86)/Atmel/Studio/7.0/Packs/atmel/ATmega_DFP/1.7.374/gcc/dev/atmega32a/avr5/crtatmega32a.o
- .debug_info    0x000004e6      0x7b2 main.o
- .debug_info    0x00000c98      0x64f OLED.o
- .debug_info    0x000012e7       0xad SPI.o
- .debug_info    0x00001394       0xd5 TWI.o
+ .debug_info    0x000004e6      0x552 main.o
+ .debug_info    0x00000a38      0x34c NRF.o
+ .debug_info    0x00000d84      0x64f OLED.o
+ .debug_info    0x000013d3       0xad SPI.o
+ .debug_info    0x00001480       0xd5 TWI.o
 
-.debug_abbrev   0x00000000      0x970
+.debug_abbrev   0x00000000      0xa6c
  *(.debug_abbrev)
  .debug_abbrev  0x00000000      0x4a3 C:/Program Files (x86)/Atmel/Studio/7.0/Packs/atmel/ATmega_DFP/1.7.374/gcc/dev/atmega32a/avr5/crtatmega32a.o
- .debug_abbrev  0x000004a3      0x22f main.o
- .debug_abbrev  0x000006d2      0x1ac OLED.o
- .debug_abbrev  0x0000087e       0x7a SPI.o
- .debug_abbrev  0x000008f8       0x78 TWI.o
+ .debug_abbrev  0x000004a3      0x1aa main.o
+ .debug_abbrev  0x0000064d      0x181 NRF.o
+ .debug_abbrev  0x000007ce      0x1ac OLED.o
+ .debug_abbrev  0x0000097a       0x7a SPI.o
+ .debug_abbrev  0x000009f4       0x78 TWI.o
 
-.debug_line     0x00000000      0xb2d
+.debug_line     0x00000000      0xc2a
  *(.debug_line .debug_line.* .debug_line_end)
  .debug_line    0x00000000      0x116 C:/Program Files (x86)/Atmel/Studio/7.0/Packs/atmel/ATmega_DFP/1.7.374/gcc/dev/atmega32a/avr5/crtatmega32a.o
- .debug_line    0x00000116      0x4ae main.o
- .debug_line    0x000005c4      0x36f OLED.o
- .debug_line    0x00000933       0xe2 SPI.o
- .debug_line    0x00000a15      0x118 TWI.o
+ .debug_line    0x00000116      0x388 main.o
+ .debug_line    0x0000049e      0x223 NRF.o
+ .debug_line    0x000006c1      0x36f OLED.o
+ .debug_line    0x00000a30       0xe2 SPI.o
+ .debug_line    0x00000b12      0x118 TWI.o
 
-.debug_frame    0x00000000      0x248
+.debug_frame    0x00000000      0x25c
  *(.debug_frame)
- .debug_frame   0x00000000      0x104 main.o
- .debug_frame   0x00000104       0xbc OLED.o
- .debug_frame   0x000001c0       0x34 SPI.o
- .debug_frame   0x000001f4       0x54 TWI.o
+ .debug_frame   0x00000000       0x80 main.o
+ .debug_frame   0x00000080       0x98 NRF.o
+ .debug_frame   0x00000118       0xbc OLED.o
+ .debug_frame   0x000001d4       0x34 SPI.o
+ .debug_frame   0x00000208       0x54 TWI.o
 
-.debug_str      0x00000000      0x524
+.debug_str      0x00000000      0x56c
  *(.debug_str)
  .debug_str     0x00000000      0x196 C:/Program Files (x86)/Atmel/Studio/7.0/Packs/atmel/ATmega_DFP/1.7.374/gcc/dev/atmega32a/avr5/crtatmega32a.o
- .debug_str     0x00000196      0x2d5 main.o
-                                0x311 (size before relaxing)
- .debug_str     0x0000046b       0x9e OLED.o
+ .debug_str     0x00000196      0x2b9 main.o
+                                0x2f5 (size before relaxing)
+ .debug_str     0x0000044f       0x26 NRF.o
+                                0x1f7 (size before relaxing)
+ .debug_str     0x00000475       0xdc OLED.o
                                 0x27e (size before relaxing)
- .debug_str     0x00000509       0x10 SPI.o
+ .debug_str     0x00000551       0x10 SPI.o
                                 0x179 (size before relaxing)
- .debug_str     0x00000519        0xb TWI.o
+ .debug_str     0x00000561        0xb TWI.o
                                 0x18e (size before relaxing)
 
-.debug_loc      0x00000000      0x8a3
+.debug_loc      0x00000000      0x8a1
  *(.debug_loc)
- .debug_loc     0x00000000      0x4b5 main.o
- .debug_loc     0x000004b5      0x3a2 OLED.o
- .debug_loc     0x00000857       0x1f SPI.o
- .debug_loc     0x00000876       0x2d TWI.o
+ .debug_loc     0x00000000      0x23f main.o
+ .debug_loc     0x0000023f      0x274 NRF.o
+ .debug_loc     0x000004b3      0x3a2 OLED.o
+ .debug_loc     0x00000855       0x1f SPI.o
+ .debug_loc     0x00000874       0x2d TWI.o
 
 .debug_macinfo
  *(.debug_macinfo)
@@ -561,12 +575,13 @@ END GROUP
 .debug_pubtypes
  *(.debug_pubtypes)
 
-.debug_ranges   0x00000000       0xc8
+.debug_ranges   0x00000000       0xd0
  *(.debug_ranges)
- .debug_ranges  0x00000000       0x50 main.o
- .debug_ranges  0x00000050       0x38 OLED.o
- .debug_ranges  0x00000088       0x18 SPI.o
- .debug_ranges  0x000000a0       0x28 TWI.o
+ .debug_ranges  0x00000000       0x30 main.o
+ .debug_ranges  0x00000030       0x28 NRF.o
+ .debug_ranges  0x00000058       0x38 OLED.o
+ .debug_ranges  0x00000090       0x18 SPI.o
+ .debug_ranges  0x000000a8       0x28 TWI.o
 
 .debug_macro
  *(.debug_macro)

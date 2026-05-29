@@ -18,6 +18,15 @@
 
 // Devices:
 #include "OLED.h"
+#include "NRF.h"
+
+// Definincion de puertos:
+#define HEARTH_LED PC4
+
+#define AUDIO_PIN PD7
+#define TX_LED PD6
+#define MOTOR_PIN PD0
+#define MODE_BTN_PIN PD3
 
 // --- VARIABLES GLOBALES ---
 volatile uint8_t audio_tick_flag = 0; // Bandera para procesar audio
@@ -45,53 +54,14 @@ ISR(TIMER0_COMP_vect) { // Se ejecuta 7,812 veces por segundo
 	}
 }
 
-
-
-void NRF_WriteReg(uint8_t reg, uint8_t val) { 
-	CSN_LOW(); 
-	SPI_Trx(0x20 | (reg & 0x1F)); 
-	SPI_Trx(val); 
-	CSN_HIGH(); 
+// Timer 7.812khz
+void init_timer(void) {
+	TCCR2 = (1 << WGM20) | (1 << WGM21) | (1 << COM21) | (1 << CS20); 
+	TCCR0 = (1 << WGM01) | (1 << CS01) | (1 << CS00); 
+	OCR0 = 31; 
+	TIMSK |= (1 << OCIE0); 
 }
 
-void NRF_WriteBuf(uint8_t reg, const uint8_t *buf, uint8_t len) { 
-	CSN_LOW(); 
-	SPI_Trx(0x20 | (reg & 0x1F)); 
-	while(len--) { 
-		SPI_Trx(*buf++); 
-	}
-	CSN_HIGH(); 
-}
-
-uint8_t NRF_ReadReg(uint8_t reg) { 
-	CSN_LOW(); 
-	SPI_Trx(reg & 0x1F); 
-	uint8_t v = SPI_Trx(0xFF); 
-	CSN_HIGH(); 
-	return v; 
-}
-
-void NRF_Init_Base(void) { 
-	CE_LOW(); 
-	_delay_ms(11); 
-	
-	NRF_WriteReg(0x01, 0x00); 
-	NRF_WriteReg(0x04, 0x00); 
-	NRF_WriteReg(0x05, 100);  
-	NRF_WriteReg(0x06, 0x00); 
-	
-	const uint8_t addr[5] = {'W','L','K','0','1'}; 
-	NRF_WriteBuf(0x10, addr, 5); 
-	
-	CSN_LOW(); 
-	SPI_Trx(0x20 | 0x0A); 
-	for(int i = 0; i < 5; i++) { 
-		SPI_Trx(addr[i]); 
-	}
-	CSN_HIGH(); 
-	
-	NRF_WriteReg(0x11, 1); 
-}
 
 void Set_RX_Mode(void) { 
 	CE_LOW(); 
@@ -109,7 +79,7 @@ void Set_TX_Mode(void) {
 	_delay_us(130); 
 }
 
-// --- FUNCIONES ADC (Micr�fono) ---
+// --- FUNCIONES ADC (Microfono) ---
 void ADC_Init(void) { 
 	ADMUX = (1 << REFS1) | (1 << REFS0) | (1 << ADLAR); 
 	ADCSRA = (1 << ADEN) | (1 << ADPS2) | (1 << ADPS1); 
@@ -130,30 +100,27 @@ int main(void) {
 	TWI_Init(); 
 	OLED_Init(); 
 	
-	// --- PINES DE I/O ACTUALIZADOS ---
+	// --- PINES DE I/O ---
 	
 	// Configuraci�n del LED parpadeante (1Hz)
-	DDRC |= (1 << PC4);   // Define PC4 como salida
-	PORTC &= ~(1 << PC4); // Asegura que inicie apagado
+	DDRC |= (1 << HEARTH_LED);   // Define PC4 como salida
+	PORTC &= ~(1 << HEARTH_LED); // Asegura que inicie apagado
 	
 	// Salidas del Puerto D (Audio, LED TX, y Motor)
-	DDRD |= (1 << PD7) | (1 << PD6) | (1 << PD0); // PD7=Audio, PD6=LED TX, PD0=Motor movido
-	PORTD &= ~(1 << PD0); // Motor arranca apagado
-	PORTD &= ~(1 << PD6); // LED TX arranca apagado
+	DDRD |= (1 << AUDIO_PIN) | (1 << TX_LED) | (1 << MOTOR_PIN);
+	PORTD &= ~(1 << MOTOR_PIN); // Motor arranca apagado
+	PORTD &= ~(1 << TX_LED); // LED TX arranca apagado
 	
-	// Configuraci�n del bot�n PTT (Movido a PD3)
-	DDRD &= ~(1 << PD3); // Define el pin PD3 como entrada
-	PORTD |= (1 << PD3); // Conecta la resistencia pull-up interna al bot�n (5V suaves)
-	
-	TCCR2 = (1 << WGM20) | (1 << WGM21) | (1 << COM21) | (1 << CS20); 
-	TCCR0 = (1 << WGM01) | (1 << CS01) | (1 << CS00); 
-	OCR0 = 31; 
-	TIMSK |= (1 << OCIE0); 
+	DDRD &= ~(1 << MODE_BTN_PIN); // Define el pin PD3 como entrada
+	PORTD |= (1 << MODE_BTN_PIN); // Conecta la resistencia pull-up interna al boton
+
+	// Inicializamos timer de 7.812kHz
+	init_timer();
 	
 	sei(); 
 
 	uint8_t current_mode = 0; 
-	uint8_t last_button_state = (1 << PD3); // Inicializa con el estado ALTO del nuevo pin
+	uint8_t last_button_state = (1 << MODE_BTN_PIN); // Inicializa con el estado ALTO del nuevo pin
 	uint16_t audio_suavizado = 128; 
 	
 	Set_RX_Mode(); 
@@ -161,8 +128,8 @@ int main(void) {
 	OLED_PrintGigante("RX", 40); 
 
 	while (1) { 
-		// --- 1. M�QUINA DE ESTADOS DEL BOT�N ---
-		uint8_t current_button_state = (PIND & (1 << PD3)); // Lee el voltaje en el pin PD3
+		// --- 1. MAQUINA DE ESTADOS DEL BOTON ---
+		uint8_t current_button_state = (PIND & (1 << MODE_BTN_PIN));
 
 		if (!current_button_state && last_button_state) { // FLANCO DE BAJADA: Bot�n presionado
 			Set_TX_Mode(); 
@@ -171,19 +138,19 @@ int main(void) {
 			OLED_Fill(0x00); 
 			OLED_PrintGigante("TX", 40); 
 			
-			PORTD |= (1 << PD6); // Enciende el LED de confirmaci�n de env�o (TX)
+			PORTD |= (1 << TX_LED); // Enciende el LED de confirmaci�n de env�o (TX)
 		}
-		else if (current_button_state && !last_button_state) { // FLANCO DE SUBIDA: Bot�n suelto
+		else if (current_button_state && !last_button_state) { // FLANCO DE SUBIDA: Boton suelto
 			Set_RX_Mode(); 
 			current_mode = 0; 
 			
 			OLED_Fill(0x00); 
 			OLED_PrintGigante("RX", 40); 
 			
-			PORTD &= ~(1 << PD6); // Apaga el LED de confirmaci�n de env�o (TX)
+			PORTD &= ~(1 << TX_LED); // Apaga el LED de confirmaci�n de env�o (TX)
 			
 			// --- ACTIVA EL MOTOR VIBRADOR ---
-			PORTD |= (1 << PD0); // Manda 5V al transistor del motor (Ahora en PD0)
+			PORTD |= (1 << MOTOR_PIN); // Manda 5V al transistor del motor (Ahora en PD0)
 			haptic_pulse_counter = 1562; // 200 ms de vibraci�n
 		}
 		

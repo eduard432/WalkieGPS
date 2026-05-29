@@ -13,21 +13,21 @@ Idx Name          Size      VMA       LMA       File off  Algn
                   CONTENTS, READONLY
   4 .note.gnu.avr.deviceinfo 0000003c  00000000  00000000  000007ac  2**2
                   CONTENTS, READONLY
-  5 .debug_aranges 00000108  00000000  00000000  000007e8  2**0
+  5 .debug_aranges 00000120  00000000  00000000  000007e8  2**0
                   CONTENTS, READONLY, DEBUGGING
-  6 .debug_info   00001469  00000000  00000000  000008f0  2**0
+  6 .debug_info   00001555  00000000  00000000  00000908  2**0
                   CONTENTS, READONLY, DEBUGGING
-  7 .debug_abbrev 00000970  00000000  00000000  00001d59  2**0
+  7 .debug_abbrev 00000a6c  00000000  00000000  00001e5d  2**0
                   CONTENTS, READONLY, DEBUGGING
-  8 .debug_line   00000b2d  00000000  00000000  000026c9  2**0
+  8 .debug_line   00000c2a  00000000  00000000  000028c9  2**0
                   CONTENTS, READONLY, DEBUGGING
-  9 .debug_frame  00000248  00000000  00000000  000031f8  2**2
+  9 .debug_frame  0000025c  00000000  00000000  000034f4  2**2
                   CONTENTS, READONLY, DEBUGGING
- 10 .debug_str    00000524  00000000  00000000  00003440  2**0
+ 10 .debug_str    0000056c  00000000  00000000  00003750  2**0
                   CONTENTS, READONLY, DEBUGGING
- 11 .debug_loc    000008a3  00000000  00000000  00003964  2**0
+ 11 .debug_loc    000008a1  00000000  00000000  00003cbc  2**0
                   CONTENTS, READONLY, DEBUGGING
- 12 .debug_ranges 000000c8  00000000  00000000  00004207  2**0
+ 12 .debug_ranges 000000d0  00000000  00000000  0000455d  2**0
                   CONTENTS, READONLY, DEBUGGING
 
 Disassembly of section .text:
@@ -139,7 +139,7 @@ Disassembly of section .text:
   e0:	a1 37       	cpi	r26, 0x71	; 113
   e2:	b2 07       	cpc	r27, r18
   e4:	e1 f7       	brne	.-8      	; 0xde <.do_clear_bss_loop>
-  e6:	0e 94 8c 01 	call	0x318	; 0x318 <main>
+  e6:	0e 94 ec 00 	call	0x1d8	; 0x1d8 <main>
   ea:	0c 94 6b 03 	jmp	0x6d6	; 0x6d6 <_exit>
 
 000000ee <__bad_interrupt>:
@@ -222,667 +222,642 @@ ISR(TIMER0_COMP_vect) { // Se ejecuta 7,812 veces por segundo
  176:	1f 90       	pop	r1
  178:	18 95       	reti
 
-0000017a <NRF_WriteReg>:
+0000017a <Set_RX_Mode>:
 
-
-
-void NRF_WriteReg(uint8_t reg, uint8_t val) { 
- 17a:	cf 93       	push	r28
- 17c:	c6 2f       	mov	r28, r22
-	CSN_LOW(); 
- 17e:	98 b3       	in	r25, 0x18	; 24
- 180:	9f 7e       	andi	r25, 0xEF	; 239
- 182:	98 bb       	out	0x18, r25	; 24
-	SPI_Trx(0x20 | (reg & 0x1F)); 
- 184:	8f 71       	andi	r24, 0x1F	; 31
- 186:	80 62       	ori	r24, 0x20	; 32
- 188:	0e 94 4d 03 	call	0x69a	; 0x69a <SPI_Trx>
-	SPI_Trx(val); 
- 18c:	8c 2f       	mov	r24, r28
- 18e:	0e 94 4d 03 	call	0x69a	; 0x69a <SPI_Trx>
-	CSN_HIGH(); 
- 192:	88 b3       	in	r24, 0x18	; 24
- 194:	80 61       	ori	r24, 0x10	; 16
- 196:	88 bb       	out	0x18, r24	; 24
-}
- 198:	cf 91       	pop	r28
- 19a:	08 95       	ret
-
-0000019c <NRF_WriteBuf>:
-
-void NRF_WriteBuf(uint8_t reg, const uint8_t *buf, uint8_t len) { 
- 19c:	ef 92       	push	r14
- 19e:	ff 92       	push	r15
- 1a0:	0f 93       	push	r16
- 1a2:	1f 93       	push	r17
- 1a4:	cf 93       	push	r28
- 1a6:	df 93       	push	r29
- 1a8:	8b 01       	movw	r16, r22
- 1aa:	c4 2f       	mov	r28, r20
-	CSN_LOW(); 
- 1ac:	98 b3       	in	r25, 0x18	; 24
- 1ae:	9f 7e       	andi	r25, 0xEF	; 239
- 1b0:	98 bb       	out	0x18, r25	; 24
-	SPI_Trx(0x20 | (reg & 0x1F)); 
- 1b2:	8f 71       	andi	r24, 0x1F	; 31
- 1b4:	80 62       	ori	r24, 0x20	; 32
- 1b6:	0e 94 4d 03 	call	0x69a	; 0x69a <SPI_Trx>
-	while(len--) { 
- 1ba:	0a c0       	rjmp	.+20     	; 0x1d0 <NRF_WriteBuf+0x34>
-		SPI_Trx(*buf++); 
- 1bc:	78 01       	movw	r14, r16
- 1be:	8f ef       	ldi	r24, 0xFF	; 255
- 1c0:	e8 1a       	sub	r14, r24
- 1c2:	f8 0a       	sbc	r15, r24
- 1c4:	f8 01       	movw	r30, r16
- 1c6:	80 81       	ld	r24, Z
- 1c8:	0e 94 4d 03 	call	0x69a	; 0x69a <SPI_Trx>
-}
-
-void NRF_WriteBuf(uint8_t reg, const uint8_t *buf, uint8_t len) { 
-	CSN_LOW(); 
-	SPI_Trx(0x20 | (reg & 0x1F)); 
-	while(len--) { 
- 1cc:	cd 2f       	mov	r28, r29
-		SPI_Trx(*buf++); 
- 1ce:	87 01       	movw	r16, r14
-}
-
-void NRF_WriteBuf(uint8_t reg, const uint8_t *buf, uint8_t len) { 
-	CSN_LOW(); 
-	SPI_Trx(0x20 | (reg & 0x1F)); 
-	while(len--) { 
- 1d0:	df ef       	ldi	r29, 0xFF	; 255
- 1d2:	dc 0f       	add	r29, r28
- 1d4:	c1 11       	cpse	r28, r1
- 1d6:	f2 cf       	rjmp	.-28     	; 0x1bc <NRF_WriteBuf+0x20>
-		SPI_Trx(*buf++); 
-	}
-	CSN_HIGH(); 
- 1d8:	88 b3       	in	r24, 0x18	; 24
- 1da:	80 61       	ori	r24, 0x10	; 16
- 1dc:	88 bb       	out	0x18, r24	; 24
-}
- 1de:	df 91       	pop	r29
- 1e0:	cf 91       	pop	r28
- 1e2:	1f 91       	pop	r17
- 1e4:	0f 91       	pop	r16
- 1e6:	ff 90       	pop	r15
- 1e8:	ef 90       	pop	r14
- 1ea:	08 95       	ret
-
-000001ec <NRF_ReadReg>:
-
-uint8_t NRF_ReadReg(uint8_t reg) { 
-	CSN_LOW(); 
- 1ec:	98 b3       	in	r25, 0x18	; 24
- 1ee:	9f 7e       	andi	r25, 0xEF	; 239
- 1f0:	98 bb       	out	0x18, r25	; 24
-	SPI_Trx(reg & 0x1F); 
- 1f2:	8f 71       	andi	r24, 0x1F	; 31
- 1f4:	0e 94 4d 03 	call	0x69a	; 0x69a <SPI_Trx>
-	uint8_t v = SPI_Trx(0xFF); 
- 1f8:	8f ef       	ldi	r24, 0xFF	; 255
- 1fa:	0e 94 4d 03 	call	0x69a	; 0x69a <SPI_Trx>
-	CSN_HIGH(); 
- 1fe:	98 b3       	in	r25, 0x18	; 24
- 200:	90 61       	ori	r25, 0x10	; 16
- 202:	98 bb       	out	0x18, r25	; 24
-	return v; 
-}
- 204:	08 95       	ret
-
-00000206 <NRF_Init_Base>:
-
-void NRF_Init_Base(void) { 
- 206:	0f 93       	push	r16
- 208:	1f 93       	push	r17
- 20a:	cf 93       	push	r28
- 20c:	df 93       	push	r29
- 20e:	00 d0       	rcall	.+0      	; 0x210 <NRF_Init_Base+0xa>
- 210:	00 d0       	rcall	.+0      	; 0x212 <NRF_Init_Base+0xc>
- 212:	1f 92       	push	r1
- 214:	cd b7       	in	r28, 0x3d	; 61
- 216:	de b7       	in	r29, 0x3e	; 62
-	CE_LOW(); 
- 218:	88 b3       	in	r24, 0x18	; 24
- 21a:	8e 7f       	andi	r24, 0xFE	; 254
- 21c:	88 bb       	out	0x18, r24	; 24
-	#else
-		//round up by default
-		__ticks_dc = (uint32_t)(ceil(fabs(__tmp)));
-	#endif
-
-	__builtin_avr_delay_cycles(__ticks_dc);
- 21e:	8f ed       	ldi	r24, 0xDF	; 223
- 220:	9b ea       	ldi	r25, 0xAB	; 171
- 222:	01 97       	sbiw	r24, 0x01	; 1
- 224:	f1 f7       	brne	.-4      	; 0x222 <NRF_Init_Base+0x1c>
- 226:	00 c0       	rjmp	.+0      	; 0x228 <NRF_Init_Base+0x22>
- 228:	00 00       	nop
-	_delay_ms(11); 
-	
-	NRF_WriteReg(0x01, 0x00); 
- 22a:	60 e0       	ldi	r22, 0x00	; 0
- 22c:	81 e0       	ldi	r24, 0x01	; 1
- 22e:	0e 94 bd 00 	call	0x17a	; 0x17a <NRF_WriteReg>
-	NRF_WriteReg(0x04, 0x00); 
- 232:	60 e0       	ldi	r22, 0x00	; 0
- 234:	84 e0       	ldi	r24, 0x04	; 4
- 236:	0e 94 bd 00 	call	0x17a	; 0x17a <NRF_WriteReg>
-	NRF_WriteReg(0x05, 100);  
- 23a:	64 e6       	ldi	r22, 0x64	; 100
- 23c:	85 e0       	ldi	r24, 0x05	; 5
- 23e:	0e 94 bd 00 	call	0x17a	; 0x17a <NRF_WriteReg>
-	NRF_WriteReg(0x06, 0x00); 
- 242:	60 e0       	ldi	r22, 0x00	; 0
- 244:	86 e0       	ldi	r24, 0x06	; 6
- 246:	0e 94 bd 00 	call	0x17a	; 0x17a <NRF_WriteReg>
-	
-	const uint8_t addr[5] = {'W','L','K','0','1'}; 
- 24a:	85 e0       	ldi	r24, 0x05	; 5
- 24c:	e0 e6       	ldi	r30, 0x60	; 96
- 24e:	f0 e0       	ldi	r31, 0x00	; 0
- 250:	de 01       	movw	r26, r28
- 252:	11 96       	adiw	r26, 0x01	; 1
- 254:	01 90       	ld	r0, Z+
- 256:	0d 92       	st	X+, r0
- 258:	8a 95       	dec	r24
- 25a:	e1 f7       	brne	.-8      	; 0x254 <NRF_Init_Base+0x4e>
-	NRF_WriteBuf(0x10, addr, 5); 
- 25c:	45 e0       	ldi	r20, 0x05	; 5
- 25e:	be 01       	movw	r22, r28
- 260:	6f 5f       	subi	r22, 0xFF	; 255
- 262:	7f 4f       	sbci	r23, 0xFF	; 255
- 264:	80 e1       	ldi	r24, 0x10	; 16
- 266:	0e 94 ce 00 	call	0x19c	; 0x19c <NRF_WriteBuf>
-	
-	CSN_LOW(); 
- 26a:	88 b3       	in	r24, 0x18	; 24
- 26c:	8f 7e       	andi	r24, 0xEF	; 239
- 26e:	88 bb       	out	0x18, r24	; 24
-	SPI_Trx(0x20 | 0x0A); 
- 270:	8a e2       	ldi	r24, 0x2A	; 42
- 272:	0e 94 4d 03 	call	0x69a	; 0x69a <SPI_Trx>
-	for(int i = 0; i < 5; i++) { 
- 276:	00 e0       	ldi	r16, 0x00	; 0
- 278:	10 e0       	ldi	r17, 0x00	; 0
- 27a:	0b c0       	rjmp	.+22     	; 0x292 <NRF_Init_Base+0x8c>
-		SPI_Trx(addr[i]); 
- 27c:	e1 e0       	ldi	r30, 0x01	; 1
- 27e:	f0 e0       	ldi	r31, 0x00	; 0
- 280:	ec 0f       	add	r30, r28
- 282:	fd 1f       	adc	r31, r29
- 284:	e0 0f       	add	r30, r16
- 286:	f1 1f       	adc	r31, r17
- 288:	80 81       	ld	r24, Z
- 28a:	0e 94 4d 03 	call	0x69a	; 0x69a <SPI_Trx>
-	const uint8_t addr[5] = {'W','L','K','0','1'}; 
-	NRF_WriteBuf(0x10, addr, 5); 
-	
-	CSN_LOW(); 
-	SPI_Trx(0x20 | 0x0A); 
-	for(int i = 0; i < 5; i++) { 
- 28e:	0f 5f       	subi	r16, 0xFF	; 255
- 290:	1f 4f       	sbci	r17, 0xFF	; 255
- 292:	05 30       	cpi	r16, 0x05	; 5
- 294:	11 05       	cpc	r17, r1
- 296:	94 f3       	brlt	.-28     	; 0x27c <NRF_Init_Base+0x76>
-		SPI_Trx(addr[i]); 
-	}
-	CSN_HIGH(); 
- 298:	88 b3       	in	r24, 0x18	; 24
- 29a:	80 61       	ori	r24, 0x10	; 16
- 29c:	88 bb       	out	0x18, r24	; 24
-	
-	NRF_WriteReg(0x11, 1); 
- 29e:	61 e0       	ldi	r22, 0x01	; 1
- 2a0:	81 e1       	ldi	r24, 0x11	; 17
- 2a2:	0e 94 bd 00 	call	0x17a	; 0x17a <NRF_WriteReg>
-}
- 2a6:	0f 90       	pop	r0
- 2a8:	0f 90       	pop	r0
- 2aa:	0f 90       	pop	r0
- 2ac:	0f 90       	pop	r0
- 2ae:	0f 90       	pop	r0
- 2b0:	df 91       	pop	r29
- 2b2:	cf 91       	pop	r28
- 2b4:	1f 91       	pop	r17
- 2b6:	0f 91       	pop	r16
- 2b8:	08 95       	ret
-
-000002ba <Set_RX_Mode>:
 
 void Set_RX_Mode(void) { 
 	CE_LOW(); 
- 2ba:	88 b3       	in	r24, 0x18	; 24
- 2bc:	8e 7f       	andi	r24, 0xFE	; 254
- 2be:	88 bb       	out	0x18, r24	; 24
+ 17a:	88 b3       	in	r24, 0x18	; 24
+ 17c:	8e 7f       	andi	r24, 0xFE	; 254
+ 17e:	88 bb       	out	0x18, r24	; 24
 	NRF_WriteReg(0x07, 0x7E); 
- 2c0:	6e e7       	ldi	r22, 0x7E	; 126
- 2c2:	87 e0       	ldi	r24, 0x07	; 7
- 2c4:	0e 94 bd 00 	call	0x17a	; 0x17a <NRF_WriteReg>
+ 180:	6e e7       	ldi	r22, 0x7E	; 126
+ 182:	87 e0       	ldi	r24, 0x07	; 7
+ 184:	0e 94 a7 01 	call	0x34e	; 0x34e <NRF_WriteReg>
 	NRF_WriteReg(0x00, 0x0F); 
- 2c8:	6f e0       	ldi	r22, 0x0F	; 15
- 2ca:	80 e0       	ldi	r24, 0x00	; 0
- 2cc:	0e 94 bd 00 	call	0x17a	; 0x17a <NRF_WriteReg>
+ 188:	6f e0       	ldi	r22, 0x0F	; 15
+ 18a:	80 e0       	ldi	r24, 0x00	; 0
+ 18c:	0e 94 a7 01 	call	0x34e	; 0x34e <NRF_WriteReg>
 	CE_HIGH(); 
- 2d0:	88 b3       	in	r24, 0x18	; 24
- 2d2:	81 60       	ori	r24, 0x01	; 1
- 2d4:	88 bb       	out	0x18, r24	; 24
+ 190:	88 b3       	in	r24, 0x18	; 24
+ 192:	81 60       	ori	r24, 0x01	; 1
+ 194:	88 bb       	out	0x18, r24	; 24
 	#else
 		//round up by default
 		__ticks_dc = (uint32_t)(ceil(fabs(__tmp)));
 	#endif
 
 	__builtin_avr_delay_cycles(__ticks_dc);
- 2d6:	87 e0       	ldi	r24, 0x07	; 7
- 2d8:	92 e0       	ldi	r25, 0x02	; 2
- 2da:	01 97       	sbiw	r24, 0x01	; 1
- 2dc:	f1 f7       	brne	.-4      	; 0x2da <Set_RX_Mode+0x20>
- 2de:	00 c0       	rjmp	.+0      	; 0x2e0 <Set_RX_Mode+0x26>
- 2e0:	00 00       	nop
- 2e2:	08 95       	ret
+ 196:	87 e0       	ldi	r24, 0x07	; 7
+ 198:	92 e0       	ldi	r25, 0x02	; 2
+ 19a:	01 97       	sbiw	r24, 0x01	; 1
+ 19c:	f1 f7       	brne	.-4      	; 0x19a <Set_RX_Mode+0x20>
+ 19e:	00 c0       	rjmp	.+0      	; 0x1a0 <Set_RX_Mode+0x26>
+ 1a0:	00 00       	nop
+ 1a2:	08 95       	ret
 
-000002e4 <Set_TX_Mode>:
+000001a4 <Set_TX_Mode>:
 	_delay_us(130); 
 }
 
 void Set_TX_Mode(void) { 
 	CE_LOW(); 
- 2e4:	88 b3       	in	r24, 0x18	; 24
- 2e6:	8e 7f       	andi	r24, 0xFE	; 254
- 2e8:	88 bb       	out	0x18, r24	; 24
+ 1a4:	88 b3       	in	r24, 0x18	; 24
+ 1a6:	8e 7f       	andi	r24, 0xFE	; 254
+ 1a8:	88 bb       	out	0x18, r24	; 24
 	NRF_WriteReg(0x07, 0x7E); 
- 2ea:	6e e7       	ldi	r22, 0x7E	; 126
- 2ec:	87 e0       	ldi	r24, 0x07	; 7
- 2ee:	0e 94 bd 00 	call	0x17a	; 0x17a <NRF_WriteReg>
+ 1aa:	6e e7       	ldi	r22, 0x7E	; 126
+ 1ac:	87 e0       	ldi	r24, 0x07	; 7
+ 1ae:	0e 94 a7 01 	call	0x34e	; 0x34e <NRF_WriteReg>
 	NRF_WriteReg(0x00, 0x0E); 
- 2f2:	6e e0       	ldi	r22, 0x0E	; 14
- 2f4:	80 e0       	ldi	r24, 0x00	; 0
- 2f6:	0e 94 bd 00 	call	0x17a	; 0x17a <NRF_WriteReg>
+ 1b2:	6e e0       	ldi	r22, 0x0E	; 14
+ 1b4:	80 e0       	ldi	r24, 0x00	; 0
+ 1b6:	0e 94 a7 01 	call	0x34e	; 0x34e <NRF_WriteReg>
 	CE_HIGH(); 
- 2fa:	88 b3       	in	r24, 0x18	; 24
- 2fc:	81 60       	ori	r24, 0x01	; 1
- 2fe:	88 bb       	out	0x18, r24	; 24
- 300:	87 e0       	ldi	r24, 0x07	; 7
- 302:	92 e0       	ldi	r25, 0x02	; 2
- 304:	01 97       	sbiw	r24, 0x01	; 1
- 306:	f1 f7       	brne	.-4      	; 0x304 <Set_TX_Mode+0x20>
- 308:	00 c0       	rjmp	.+0      	; 0x30a <Set_TX_Mode+0x26>
- 30a:	00 00       	nop
- 30c:	08 95       	ret
+ 1ba:	88 b3       	in	r24, 0x18	; 24
+ 1bc:	81 60       	ori	r24, 0x01	; 1
+ 1be:	88 bb       	out	0x18, r24	; 24
+ 1c0:	87 e0       	ldi	r24, 0x07	; 7
+ 1c2:	92 e0       	ldi	r25, 0x02	; 2
+ 1c4:	01 97       	sbiw	r24, 0x01	; 1
+ 1c6:	f1 f7       	brne	.-4      	; 0x1c4 <Set_TX_Mode+0x20>
+ 1c8:	00 c0       	rjmp	.+0      	; 0x1ca <Set_TX_Mode+0x26>
+ 1ca:	00 00       	nop
+ 1cc:	08 95       	ret
 
-0000030e <ADC_Init>:
+000001ce <ADC_Init>:
 	_delay_us(130); 
 }
 
-// --- FUNCIONES ADC (Micr�fono) ---
+// --- FUNCIONES ADC (Microfono) ---
 void ADC_Init(void) { 
 	ADMUX = (1 << REFS1) | (1 << REFS0) | (1 << ADLAR); 
- 30e:	80 ee       	ldi	r24, 0xE0	; 224
- 310:	87 b9       	out	0x07, r24	; 7
+ 1ce:	80 ee       	ldi	r24, 0xE0	; 224
+ 1d0:	87 b9       	out	0x07, r24	; 7
 	ADCSRA = (1 << ADEN) | (1 << ADPS2) | (1 << ADPS1); 
- 312:	86 e8       	ldi	r24, 0x86	; 134
- 314:	86 b9       	out	0x06, r24	; 6
- 316:	08 95       	ret
+ 1d2:	86 e8       	ldi	r24, 0x86	; 134
+ 1d4:	86 b9       	out	0x06, r24	; 6
+ 1d6:	08 95       	ret
 
-00000318 <main>:
+000001d8 <main>:
 
 // --- BUCLE PRINCIPAL ---
 int main(void) { 
 	// Deshabilitar JTAG por software (opcional, por si no lo has hecho en los fusibles)
 	// para asegurar que PC4 funcione como I/O digital.
 	MCUCSR |= (1<<JTD);
- 318:	84 b7       	in	r24, 0x34	; 52
- 31a:	80 68       	ori	r24, 0x80	; 128
- 31c:	84 bf       	out	0x34, r24	; 52
+ 1d8:	84 b7       	in	r24, 0x34	; 52
+ 1da:	80 68       	ori	r24, 0x80	; 128
+ 1dc:	84 bf       	out	0x34, r24	; 52
 	MCUCSR |= (1<<JTD); 
- 31e:	84 b7       	in	r24, 0x34	; 52
- 320:	80 68       	ori	r24, 0x80	; 128
- 322:	84 bf       	out	0x34, r24	; 52
+ 1de:	84 b7       	in	r24, 0x34	; 52
+ 1e0:	80 68       	ori	r24, 0x80	; 128
+ 1e2:	84 bf       	out	0x34, r24	; 52
 	#else
 		//round up by default
 		__ticks_dc = (uint32_t)(ceil(fabs(__tmp)));
 	#endif
 
 	__builtin_avr_delay_cycles(__ticks_dc);
- 324:	2f ef       	ldi	r18, 0xFF	; 255
- 326:	83 ed       	ldi	r24, 0xD3	; 211
- 328:	90 e3       	ldi	r25, 0x30	; 48
- 32a:	21 50       	subi	r18, 0x01	; 1
- 32c:	80 40       	sbci	r24, 0x00	; 0
- 32e:	90 40       	sbci	r25, 0x00	; 0
- 330:	e1 f7       	brne	.-8      	; 0x32a <main+0x12>
- 332:	00 c0       	rjmp	.+0      	; 0x334 <main+0x1c>
- 334:	00 00       	nop
+ 1e4:	2f ef       	ldi	r18, 0xFF	; 255
+ 1e6:	83 ed       	ldi	r24, 0xD3	; 211
+ 1e8:	90 e3       	ldi	r25, 0x30	; 48
+ 1ea:	21 50       	subi	r18, 0x01	; 1
+ 1ec:	80 40       	sbci	r24, 0x00	; 0
+ 1ee:	90 40       	sbci	r25, 0x00	; 0
+ 1f0:	e1 f7       	brne	.-8      	; 0x1ea <main+0x12>
+ 1f2:	00 c0       	rjmp	.+0      	; 0x1f4 <main+0x1c>
+ 1f4:	00 00       	nop
 	
 	_delay_ms(1000); // Pausa para estabilizaci�n el�ctrica
 	
 	SPI_Init(); 
- 336:	0e 94 3e 03 	call	0x67c	; 0x67c <SPI_Init>
+ 1f6:	0e 94 3e 03 	call	0x67c	; 0x67c <SPI_Init>
 	ADC_Init(); 
- 33a:	0e 94 87 01 	call	0x30e	; 0x30e <ADC_Init>
+ 1fa:	0e 94 e7 00 	call	0x1ce	; 0x1ce <ADC_Init>
 	NRF_Init_Base(); 
- 33e:	0e 94 03 01 	call	0x206	; 0x206 <NRF_Init_Base>
+ 1fe:	0e 94 ed 01 	call	0x3da	; 0x3da <NRF_Init_Base>
 	TWI_Init(); 
- 342:	0e 94 52 03 	call	0x6a4	; 0x6a4 <TWI_Init>
+ 202:	0e 94 52 03 	call	0x6a4	; 0x6a4 <TWI_Init>
 	OLED_Init(); 
- 346:	0e 94 69 02 	call	0x4d2	; 0x4d2 <OLED_Init>
+ 206:	0e 94 69 02 	call	0x4d2	; 0x4d2 <OLED_Init>
 	
 	// --- PINES DE I/O ACTUALIZADOS ---
 	
 	// Configuraci�n del LED parpadeante (1Hz)
 	DDRC |= (1 << PC4);   // Define PC4 como salida
- 34a:	84 b3       	in	r24, 0x14	; 20
- 34c:	80 61       	ori	r24, 0x10	; 16
- 34e:	84 bb       	out	0x14, r24	; 20
+ 20a:	84 b3       	in	r24, 0x14	; 20
+ 20c:	80 61       	ori	r24, 0x10	; 16
+ 20e:	84 bb       	out	0x14, r24	; 20
 	PORTC &= ~(1 << PC4); // Asegura que inicie apagado
- 350:	85 b3       	in	r24, 0x15	; 21
- 352:	8f 7e       	andi	r24, 0xEF	; 239
- 354:	85 bb       	out	0x15, r24	; 21
+ 210:	85 b3       	in	r24, 0x15	; 21
+ 212:	8f 7e       	andi	r24, 0xEF	; 239
+ 214:	85 bb       	out	0x15, r24	; 21
 	
 	// Salidas del Puerto D (Audio, LED TX, y Motor)
 	DDRD |= (1 << PD7) | (1 << PD6) | (1 << PD0); // PD7=Audio, PD6=LED TX, PD0=Motor movido
- 356:	81 b3       	in	r24, 0x11	; 17
- 358:	81 6c       	ori	r24, 0xC1	; 193
- 35a:	81 bb       	out	0x11, r24	; 17
+ 216:	81 b3       	in	r24, 0x11	; 17
+ 218:	81 6c       	ori	r24, 0xC1	; 193
+ 21a:	81 bb       	out	0x11, r24	; 17
 	PORTD &= ~(1 << PD0); // Motor arranca apagado
- 35c:	82 b3       	in	r24, 0x12	; 18
- 35e:	8e 7f       	andi	r24, 0xFE	; 254
- 360:	82 bb       	out	0x12, r24	; 18
+ 21c:	82 b3       	in	r24, 0x12	; 18
+ 21e:	8e 7f       	andi	r24, 0xFE	; 254
+ 220:	82 bb       	out	0x12, r24	; 18
 	PORTD &= ~(1 << PD6); // LED TX arranca apagado
- 362:	82 b3       	in	r24, 0x12	; 18
- 364:	8f 7b       	andi	r24, 0xBF	; 191
- 366:	82 bb       	out	0x12, r24	; 18
+ 222:	82 b3       	in	r24, 0x12	; 18
+ 224:	8f 7b       	andi	r24, 0xBF	; 191
+ 226:	82 bb       	out	0x12, r24	; 18
 	
 	// Configuraci�n del bot�n PTT (Movido a PD3)
 	DDRD &= ~(1 << PD3); // Define el pin PD3 como entrada
- 368:	81 b3       	in	r24, 0x11	; 17
- 36a:	87 7f       	andi	r24, 0xF7	; 247
- 36c:	81 bb       	out	0x11, r24	; 17
+ 228:	81 b3       	in	r24, 0x11	; 17
+ 22a:	87 7f       	andi	r24, 0xF7	; 247
+ 22c:	81 bb       	out	0x11, r24	; 17
 	PORTD |= (1 << PD3); // Conecta la resistencia pull-up interna al bot�n (5V suaves)
- 36e:	82 b3       	in	r24, 0x12	; 18
- 370:	88 60       	ori	r24, 0x08	; 8
- 372:	82 bb       	out	0x12, r24	; 18
+ 22e:	82 b3       	in	r24, 0x12	; 18
+ 230:	88 60       	ori	r24, 0x08	; 8
+ 232:	82 bb       	out	0x12, r24	; 18
 	
 	TCCR2 = (1 << WGM20) | (1 << WGM21) | (1 << COM21) | (1 << CS20); 
- 374:	89 e6       	ldi	r24, 0x69	; 105
- 376:	85 bd       	out	0x25, r24	; 37
+ 234:	89 e6       	ldi	r24, 0x69	; 105
+ 236:	85 bd       	out	0x25, r24	; 37
 	TCCR0 = (1 << WGM01) | (1 << CS01) | (1 << CS00); 
- 378:	8b e0       	ldi	r24, 0x0B	; 11
- 37a:	83 bf       	out	0x33, r24	; 51
+ 238:	8b e0       	ldi	r24, 0x0B	; 11
+ 23a:	83 bf       	out	0x33, r24	; 51
 	OCR0 = 31; 
- 37c:	8f e1       	ldi	r24, 0x1F	; 31
- 37e:	8c bf       	out	0x3c, r24	; 60
+ 23c:	8f e1       	ldi	r24, 0x1F	; 31
+ 23e:	8c bf       	out	0x3c, r24	; 60
 	TIMSK |= (1 << OCIE0); 
- 380:	89 b7       	in	r24, 0x39	; 57
- 382:	82 60       	ori	r24, 0x02	; 2
- 384:	89 bf       	out	0x39, r24	; 57
+ 240:	89 b7       	in	r24, 0x39	; 57
+ 242:	82 60       	ori	r24, 0x02	; 2
+ 244:	89 bf       	out	0x39, r24	; 57
 	
 	sei(); 
- 386:	78 94       	sei
+ 246:	78 94       	sei
 
 	uint8_t current_mode = 0; 
 	uint8_t last_button_state = (1 << PD3); // Inicializa con el estado ALTO del nuevo pin
 	uint16_t audio_suavizado = 128; 
 	
 	Set_RX_Mode(); 
- 388:	0e 94 5d 01 	call	0x2ba	; 0x2ba <Set_RX_Mode>
+ 248:	0e 94 bd 00 	call	0x17a	; 0x17a <Set_RX_Mode>
 	OLED_Fill(0x00); 
- 38c:	80 e0       	ldi	r24, 0x00	; 0
- 38e:	0e 94 94 02 	call	0x528	; 0x528 <OLED_Fill>
+ 24c:	80 e0       	ldi	r24, 0x00	; 0
+ 24e:	0e 94 94 02 	call	0x528	; 0x528 <OLED_Fill>
 	OLED_PrintGigante("RX", 40); 
- 392:	68 e2       	ldi	r22, 0x28	; 40
- 394:	85 e6       	ldi	r24, 0x65	; 101
- 396:	90 e0       	ldi	r25, 0x00	; 0
- 398:	0e 94 be 02 	call	0x57c	; 0x57c <OLED_PrintGigante>
+ 252:	68 e2       	ldi	r22, 0x28	; 40
+ 254:	85 e6       	ldi	r24, 0x65	; 101
+ 256:	90 e0       	ldi	r25, 0x00	; 0
+ 258:	0e 94 be 02 	call	0x57c	; 0x57c <OLED_PrintGigante>
 	
 	sei(); 
 
 	uint8_t current_mode = 0; 
 	uint8_t last_button_state = (1 << PD3); // Inicializa con el estado ALTO del nuevo pin
 	uint16_t audio_suavizado = 128; 
- 39c:	00 e8       	ldi	r16, 0x80	; 128
- 39e:	10 e0       	ldi	r17, 0x00	; 0
+ 25c:	00 e8       	ldi	r16, 0x80	; 128
+ 25e:	10 e0       	ldi	r17, 0x00	; 0
 	TIMSK |= (1 << OCIE0); 
 	
 	sei(); 
 
 	uint8_t current_mode = 0; 
 	uint8_t last_button_state = (1 << PD3); // Inicializa con el estado ALTO del nuevo pin
- 3a0:	98 e0       	ldi	r25, 0x08	; 8
+ 260:	98 e0       	ldi	r25, 0x08	; 8
 	OCR0 = 31; 
 	TIMSK |= (1 << OCIE0); 
 	
 	sei(); 
 
 	uint8_t current_mode = 0; 
- 3a2:	d0 e0       	ldi	r29, 0x00	; 0
- 3a4:	01 c0       	rjmp	.+2      	; 0x3a8 <main+0x90>
- 3a6:	9c 2f       	mov	r25, r28
+ 262:	d0 e0       	ldi	r29, 0x00	; 0
+ 264:	01 c0       	rjmp	.+2      	; 0x268 <main+0x90>
+ 266:	9c 2f       	mov	r25, r28
 	OLED_Fill(0x00); 
 	OLED_PrintGigante("RX", 40); 
 
 	while (1) { 
 		// --- 1. M�QUINA DE ESTADOS DEL BOT�N ---
 		uint8_t current_button_state = (PIND & (1 << PD3)); // Lee el voltaje en el pin PD3
- 3a8:	80 b3       	in	r24, 0x10	; 16
+ 268:	80 b3       	in	r24, 0x10	; 16
 
 		if (!current_button_state && last_button_state) { // FLANCO DE BAJADA: Bot�n presionado
- 3aa:	c8 2f       	mov	r28, r24
- 3ac:	c8 70       	andi	r28, 0x08	; 8
- 3ae:	83 fd       	sbrc	r24, 3
- 3b0:	11 c0       	rjmp	.+34     	; 0x3d4 <main+0xbc>
- 3b2:	99 23       	and	r25, r25
- 3b4:	79 f0       	breq	.+30     	; 0x3d4 <main+0xbc>
+ 26a:	c8 2f       	mov	r28, r24
+ 26c:	c8 70       	andi	r28, 0x08	; 8
+ 26e:	83 fd       	sbrc	r24, 3
+ 270:	11 c0       	rjmp	.+34     	; 0x294 <main+0xbc>
+ 272:	99 23       	and	r25, r25
+ 274:	79 f0       	breq	.+30     	; 0x294 <main+0xbc>
 			Set_TX_Mode(); 
- 3b6:	0e 94 72 01 	call	0x2e4	; 0x2e4 <Set_TX_Mode>
+ 276:	0e 94 d2 00 	call	0x1a4	; 0x1a4 <Set_TX_Mode>
 			current_mode = 1; 
 			
 			OLED_Fill(0x00); 
- 3ba:	80 e0       	ldi	r24, 0x00	; 0
- 3bc:	0e 94 94 02 	call	0x528	; 0x528 <OLED_Fill>
+ 27a:	80 e0       	ldi	r24, 0x00	; 0
+ 27c:	0e 94 94 02 	call	0x528	; 0x528 <OLED_Fill>
 			OLED_PrintGigante("TX", 40); 
- 3c0:	68 e2       	ldi	r22, 0x28	; 40
- 3c2:	88 e6       	ldi	r24, 0x68	; 104
- 3c4:	90 e0       	ldi	r25, 0x00	; 0
- 3c6:	0e 94 be 02 	call	0x57c	; 0x57c <OLED_PrintGigante>
+ 280:	68 e2       	ldi	r22, 0x28	; 40
+ 282:	88 e6       	ldi	r24, 0x68	; 104
+ 284:	90 e0       	ldi	r25, 0x00	; 0
+ 286:	0e 94 be 02 	call	0x57c	; 0x57c <OLED_PrintGigante>
 			
 			PORTD |= (1 << PD6); // Enciende el LED de confirmaci�n de env�o (TX)
- 3ca:	82 b3       	in	r24, 0x12	; 18
- 3cc:	80 64       	ori	r24, 0x40	; 64
- 3ce:	82 bb       	out	0x12, r24	; 18
+ 28a:	82 b3       	in	r24, 0x12	; 18
+ 28c:	80 64       	ori	r24, 0x40	; 64
+ 28e:	82 bb       	out	0x12, r24	; 18
 		// --- 1. M�QUINA DE ESTADOS DEL BOT�N ---
 		uint8_t current_button_state = (PIND & (1 << PD3)); // Lee el voltaje en el pin PD3
 
 		if (!current_button_state && last_button_state) { // FLANCO DE BAJADA: Bot�n presionado
 			Set_TX_Mode(); 
 			current_mode = 1; 
- 3d0:	d1 e0       	ldi	r29, 0x01	; 1
+ 290:	d1 e0       	ldi	r29, 0x01	; 1
 			
 			OLED_Fill(0x00); 
 			OLED_PrintGigante("TX", 40); 
 			
 			PORTD |= (1 << PD6); // Enciende el LED de confirmaci�n de env�o (TX)
- 3d2:	1b c0       	rjmp	.+54     	; 0x40a <__EEPROM_REGION_LENGTH__+0xa>
+ 292:	1b c0       	rjmp	.+54     	; 0x2ca <main+0xf2>
 		}
 		else if (current_button_state && !last_button_state) { // FLANCO DE SUBIDA: Bot�n suelto
- 3d4:	cc 23       	and	r28, r28
- 3d6:	c9 f0       	breq	.+50     	; 0x40a <__EEPROM_REGION_LENGTH__+0xa>
- 3d8:	91 11       	cpse	r25, r1
- 3da:	17 c0       	rjmp	.+46     	; 0x40a <__EEPROM_REGION_LENGTH__+0xa>
+ 294:	cc 23       	and	r28, r28
+ 296:	c9 f0       	breq	.+50     	; 0x2ca <main+0xf2>
+ 298:	91 11       	cpse	r25, r1
+ 29a:	17 c0       	rjmp	.+46     	; 0x2ca <main+0xf2>
 			Set_RX_Mode(); 
- 3dc:	0e 94 5d 01 	call	0x2ba	; 0x2ba <Set_RX_Mode>
+ 29c:	0e 94 bd 00 	call	0x17a	; 0x17a <Set_RX_Mode>
 			current_mode = 0; 
 			
 			OLED_Fill(0x00); 
- 3e0:	80 e0       	ldi	r24, 0x00	; 0
- 3e2:	0e 94 94 02 	call	0x528	; 0x528 <OLED_Fill>
+ 2a0:	80 e0       	ldi	r24, 0x00	; 0
+ 2a2:	0e 94 94 02 	call	0x528	; 0x528 <OLED_Fill>
 			OLED_PrintGigante("RX", 40); 
- 3e6:	68 e2       	ldi	r22, 0x28	; 40
- 3e8:	85 e6       	ldi	r24, 0x65	; 101
- 3ea:	90 e0       	ldi	r25, 0x00	; 0
- 3ec:	0e 94 be 02 	call	0x57c	; 0x57c <OLED_PrintGigante>
+ 2a6:	68 e2       	ldi	r22, 0x28	; 40
+ 2a8:	85 e6       	ldi	r24, 0x65	; 101
+ 2aa:	90 e0       	ldi	r25, 0x00	; 0
+ 2ac:	0e 94 be 02 	call	0x57c	; 0x57c <OLED_PrintGigante>
 			
 			PORTD &= ~(1 << PD6); // Apaga el LED de confirmaci�n de env�o (TX)
- 3f0:	82 b3       	in	r24, 0x12	; 18
- 3f2:	8f 7b       	andi	r24, 0xBF	; 191
- 3f4:	82 bb       	out	0x12, r24	; 18
+ 2b0:	82 b3       	in	r24, 0x12	; 18
+ 2b2:	8f 7b       	andi	r24, 0xBF	; 191
+ 2b4:	82 bb       	out	0x12, r24	; 18
 			
 			// --- ACTIVA EL MOTOR VIBRADOR ---
 			PORTD |= (1 << PD0); // Manda 5V al transistor del motor (Ahora en PD0)
- 3f6:	82 b3       	in	r24, 0x12	; 18
- 3f8:	81 60       	ori	r24, 0x01	; 1
- 3fa:	82 bb       	out	0x12, r24	; 18
+ 2b6:	82 b3       	in	r24, 0x12	; 18
+ 2b8:	81 60       	ori	r24, 0x01	; 1
+ 2ba:	82 bb       	out	0x12, r24	; 18
 			haptic_pulse_counter = 1562; // 200 ms de vibraci�n
- 3fc:	8a e1       	ldi	r24, 0x1A	; 26
- 3fe:	96 e0       	ldi	r25, 0x06	; 6
- 400:	90 93 6f 00 	sts	0x006F, r25	; 0x80006f <haptic_pulse_counter+0x1>
- 404:	80 93 6e 00 	sts	0x006E, r24	; 0x80006e <haptic_pulse_counter>
+ 2bc:	8a e1       	ldi	r24, 0x1A	; 26
+ 2be:	96 e0       	ldi	r25, 0x06	; 6
+ 2c0:	90 93 6f 00 	sts	0x006F, r25	; 0x80006f <haptic_pulse_counter+0x1>
+ 2c4:	80 93 6e 00 	sts	0x006E, r24	; 0x80006e <haptic_pulse_counter>
 			
 			PORTD |= (1 << PD6); // Enciende el LED de confirmaci�n de env�o (TX)
 		}
 		else if (current_button_state && !last_button_state) { // FLANCO DE SUBIDA: Bot�n suelto
 			Set_RX_Mode(); 
 			current_mode = 0; 
- 408:	d0 e0       	ldi	r29, 0x00	; 0
+ 2c8:	d0 e0       	ldi	r29, 0x00	; 0
 		}
 		
 		last_button_state = current_button_state; 
 
 		// --- 2. PROCESAMIENTO DE AUDIO SINCRONIZADO ---
 		if (audio_tick_flag) { 
- 40a:	80 91 70 00 	lds	r24, 0x0070	; 0x800070 <audio_tick_flag>
- 40e:	88 23       	and	r24, r24
- 410:	51 f2       	breq	.-108    	; 0x3a6 <main+0x8e>
+ 2ca:	80 91 70 00 	lds	r24, 0x0070	; 0x800070 <audio_tick_flag>
+ 2ce:	88 23       	and	r24, r24
+ 2d0:	51 f2       	breq	.-108    	; 0x266 <main+0x8e>
 			audio_tick_flag = 0; 
- 412:	10 92 70 00 	sts	0x0070, r1	; 0x800070 <audio_tick_flag>
+ 2d2:	10 92 70 00 	sts	0x0070, r1	; 0x800070 <audio_tick_flag>
 			
 			if (current_mode == 1) { 
- 416:	d1 30       	cpi	r29, 0x01	; 1
- 418:	b9 f4       	brne	.+46     	; 0x448 <__EEPROM_REGION_LENGTH__+0x48>
+ 2d6:	d1 30       	cpi	r29, 0x01	; 1
+ 2d8:	b9 f4       	brne	.+46     	; 0x308 <main+0x130>
 				ADCSRA |= (1 << ADSC); 
- 41a:	86 b1       	in	r24, 0x06	; 6
- 41c:	80 64       	ori	r24, 0x40	; 64
- 41e:	86 b9       	out	0x06, r24	; 6
+ 2da:	86 b1       	in	r24, 0x06	; 6
+ 2dc:	80 64       	ori	r24, 0x40	; 64
+ 2de:	86 b9       	out	0x06, r24	; 6
 				while (ADCSRA & (1 << ADSC)); 
- 420:	36 99       	sbic	0x06, 6	; 6
- 422:	fe cf       	rjmp	.-4      	; 0x420 <__EEPROM_REGION_LENGTH__+0x20>
+ 2e0:	36 99       	sbic	0x06, 6	; 6
+ 2e2:	fe cf       	rjmp	.-4      	; 0x2e0 <main+0x108>
 				uint8_t adc_val = ADCH; 
- 424:	f5 b0       	in	r15, 0x05	; 5
+ 2e4:	f5 b0       	in	r15, 0x05	; 5
 				
 				CSN_LOW(); 
- 426:	88 b3       	in	r24, 0x18	; 24
- 428:	8f 7e       	andi	r24, 0xEF	; 239
- 42a:	88 bb       	out	0x18, r24	; 24
+ 2e6:	88 b3       	in	r24, 0x18	; 24
+ 2e8:	8f 7e       	andi	r24, 0xEF	; 239
+ 2ea:	88 bb       	out	0x18, r24	; 24
 				SPI_Trx(0xA0); 
- 42c:	80 ea       	ldi	r24, 0xA0	; 160
- 42e:	0e 94 4d 03 	call	0x69a	; 0x69a <SPI_Trx>
+ 2ec:	80 ea       	ldi	r24, 0xA0	; 160
+ 2ee:	0e 94 4d 03 	call	0x69a	; 0x69a <SPI_Trx>
 				SPI_Trx(adc_val); 
- 432:	8f 2d       	mov	r24, r15
- 434:	0e 94 4d 03 	call	0x69a	; 0x69a <SPI_Trx>
+ 2f2:	8f 2d       	mov	r24, r15
+ 2f4:	0e 94 4d 03 	call	0x69a	; 0x69a <SPI_Trx>
 				CSN_HIGH(); 
- 438:	88 b3       	in	r24, 0x18	; 24
- 43a:	80 61       	ori	r24, 0x10	; 16
- 43c:	88 bb       	out	0x18, r24	; 24
+ 2f8:	88 b3       	in	r24, 0x18	; 24
+ 2fa:	80 61       	ori	r24, 0x10	; 16
+ 2fc:	88 bb       	out	0x18, r24	; 24
 				
 				NRF_WriteReg(0x07, 0x20); 
- 43e:	60 e2       	ldi	r22, 0x20	; 32
- 440:	87 e0       	ldi	r24, 0x07	; 7
- 442:	0e 94 bd 00 	call	0x17a	; 0x17a <NRF_WriteReg>
- 446:	af cf       	rjmp	.-162    	; 0x3a6 <main+0x8e>
+ 2fe:	60 e2       	ldi	r22, 0x20	; 32
+ 300:	87 e0       	ldi	r24, 0x07	; 7
+ 302:	0e 94 a7 01 	call	0x34e	; 0x34e <NRF_WriteReg>
+ 306:	af cf       	rjmp	.-162    	; 0x266 <main+0x8e>
 			}
 			else { 
 				uint8_t status = NRF_ReadReg(0x07); 
- 448:	87 e0       	ldi	r24, 0x07	; 7
- 44a:	0e 94 f6 00 	call	0x1ec	; 0x1ec <NRF_ReadReg>
+ 308:	87 e0       	ldi	r24, 0x07	; 7
+ 30a:	0e 94 e0 01 	call	0x3c0	; 0x3c0 <NRF_ReadReg>
 				
 				if (status & (1 << 6)) { 
- 44e:	86 ff       	sbrs	r24, 6
- 450:	aa cf       	rjmp	.-172    	; 0x3a6 <main+0x8e>
+ 30e:	86 ff       	sbrs	r24, 6
+ 310:	aa cf       	rjmp	.-172    	; 0x266 <main+0x8e>
 					CSN_LOW(); 
- 452:	88 b3       	in	r24, 0x18	; 24
- 454:	8f 7e       	andi	r24, 0xEF	; 239
- 456:	88 bb       	out	0x18, r24	; 24
+ 312:	88 b3       	in	r24, 0x18	; 24
+ 314:	8f 7e       	andi	r24, 0xEF	; 239
+ 316:	88 bb       	out	0x18, r24	; 24
 					SPI_Trx(0x61); 
- 458:	81 e6       	ldi	r24, 0x61	; 97
- 45a:	0e 94 4d 03 	call	0x69a	; 0x69a <SPI_Trx>
+ 318:	81 e6       	ldi	r24, 0x61	; 97
+ 31a:	0e 94 4d 03 	call	0x69a	; 0x69a <SPI_Trx>
 					uint8_t payload = SPI_Trx(0xFF); 
- 45e:	8f ef       	ldi	r24, 0xFF	; 255
- 460:	0e 94 4d 03 	call	0x69a	; 0x69a <SPI_Trx>
- 464:	f8 2e       	mov	r15, r24
+ 31e:	8f ef       	ldi	r24, 0xFF	; 255
+ 320:	0e 94 4d 03 	call	0x69a	; 0x69a <SPI_Trx>
+ 324:	f8 2e       	mov	r15, r24
 					CSN_HIGH(); 
- 466:	88 b3       	in	r24, 0x18	; 24
- 468:	80 61       	ori	r24, 0x10	; 16
- 46a:	88 bb       	out	0x18, r24	; 24
+ 326:	88 b3       	in	r24, 0x18	; 24
+ 328:	80 61       	ori	r24, 0x10	; 16
+ 32a:	88 bb       	out	0x18, r24	; 24
 					
 					NRF_WriteReg(0x07, 0x40); 
- 46c:	60 e4       	ldi	r22, 0x40	; 64
- 46e:	87 e0       	ldi	r24, 0x07	; 7
- 470:	0e 94 bd 00 	call	0x17a	; 0x17a <NRF_WriteReg>
+ 32c:	60 e4       	ldi	r22, 0x40	; 64
+ 32e:	87 e0       	ldi	r24, 0x07	; 7
+ 330:	0e 94 a7 01 	call	0x34e	; 0x34e <NRF_WriteReg>
 					
 					audio_suavizado = ((audio_suavizado * 3) + payload) / 4; 
- 474:	c8 01       	movw	r24, r16
- 476:	88 0f       	add	r24, r24
- 478:	99 1f       	adc	r25, r25
- 47a:	08 0f       	add	r16, r24
- 47c:	19 1f       	adc	r17, r25
- 47e:	0f 0d       	add	r16, r15
- 480:	11 1d       	adc	r17, r1
- 482:	16 95       	lsr	r17
- 484:	07 95       	ror	r16
- 486:	16 95       	lsr	r17
- 488:	07 95       	ror	r16
+ 334:	c8 01       	movw	r24, r16
+ 336:	88 0f       	add	r24, r24
+ 338:	99 1f       	adc	r25, r25
+ 33a:	08 0f       	add	r16, r24
+ 33c:	19 1f       	adc	r17, r25
+ 33e:	0f 0d       	add	r16, r15
+ 340:	11 1d       	adc	r17, r1
+ 342:	16 95       	lsr	r17
+ 344:	07 95       	ror	r16
+ 346:	16 95       	lsr	r17
+ 348:	07 95       	ror	r16
 					OCR2 = (uint8_t)audio_suavizado; 
- 48a:	03 bd       	out	0x23, r16	; 35
- 48c:	8c cf       	rjmp	.-232    	; 0x3a6 <main+0x8e>
+ 34a:	03 bd       	out	0x23, r16	; 35
+ 34c:	8c cf       	rjmp	.-232    	; 0x266 <main+0x8e>
+
+0000034e <NRF_WriteReg>:
+#include "NRF.h"
+
+void NRF_WriteReg(uint8_t reg, uint8_t val) { 
+ 34e:	cf 93       	push	r28
+ 350:	c6 2f       	mov	r28, r22
+	CSN_LOW(); 
+ 352:	98 b3       	in	r25, 0x18	; 24
+ 354:	9f 7e       	andi	r25, 0xEF	; 239
+ 356:	98 bb       	out	0x18, r25	; 24
+	SPI_Trx(0x20 | (reg & 0x1F)); 
+ 358:	8f 71       	andi	r24, 0x1F	; 31
+ 35a:	80 62       	ori	r24, 0x20	; 32
+ 35c:	0e 94 4d 03 	call	0x69a	; 0x69a <SPI_Trx>
+	SPI_Trx(val); 
+ 360:	8c 2f       	mov	r24, r28
+ 362:	0e 94 4d 03 	call	0x69a	; 0x69a <SPI_Trx>
+	CSN_HIGH(); 
+ 366:	88 b3       	in	r24, 0x18	; 24
+ 368:	80 61       	ori	r24, 0x10	; 16
+ 36a:	88 bb       	out	0x18, r24	; 24
+}
+ 36c:	cf 91       	pop	r28
+ 36e:	08 95       	ret
+
+00000370 <NRF_WriteBuf>:
+
+void NRF_WriteBuf(uint8_t reg, const uint8_t *buf, uint8_t len) { 
+ 370:	ef 92       	push	r14
+ 372:	ff 92       	push	r15
+ 374:	0f 93       	push	r16
+ 376:	1f 93       	push	r17
+ 378:	cf 93       	push	r28
+ 37a:	df 93       	push	r29
+ 37c:	8b 01       	movw	r16, r22
+ 37e:	c4 2f       	mov	r28, r20
+	CSN_LOW(); 
+ 380:	98 b3       	in	r25, 0x18	; 24
+ 382:	9f 7e       	andi	r25, 0xEF	; 239
+ 384:	98 bb       	out	0x18, r25	; 24
+	SPI_Trx(0x20 | (reg & 0x1F)); 
+ 386:	8f 71       	andi	r24, 0x1F	; 31
+ 388:	80 62       	ori	r24, 0x20	; 32
+ 38a:	0e 94 4d 03 	call	0x69a	; 0x69a <SPI_Trx>
+	while(len--) { 
+ 38e:	0a c0       	rjmp	.+20     	; 0x3a4 <NRF_WriteBuf+0x34>
+		SPI_Trx(*buf++); 
+ 390:	78 01       	movw	r14, r16
+ 392:	8f ef       	ldi	r24, 0xFF	; 255
+ 394:	e8 1a       	sub	r14, r24
+ 396:	f8 0a       	sbc	r15, r24
+ 398:	f8 01       	movw	r30, r16
+ 39a:	80 81       	ld	r24, Z
+ 39c:	0e 94 4d 03 	call	0x69a	; 0x69a <SPI_Trx>
+}
+
+void NRF_WriteBuf(uint8_t reg, const uint8_t *buf, uint8_t len) { 
+	CSN_LOW(); 
+	SPI_Trx(0x20 | (reg & 0x1F)); 
+	while(len--) { 
+ 3a0:	cd 2f       	mov	r28, r29
+		SPI_Trx(*buf++); 
+ 3a2:	87 01       	movw	r16, r14
+}
+
+void NRF_WriteBuf(uint8_t reg, const uint8_t *buf, uint8_t len) { 
+	CSN_LOW(); 
+	SPI_Trx(0x20 | (reg & 0x1F)); 
+	while(len--) { 
+ 3a4:	df ef       	ldi	r29, 0xFF	; 255
+ 3a6:	dc 0f       	add	r29, r28
+ 3a8:	c1 11       	cpse	r28, r1
+ 3aa:	f2 cf       	rjmp	.-28     	; 0x390 <NRF_WriteBuf+0x20>
+		SPI_Trx(*buf++); 
+	}
+	CSN_HIGH(); 
+ 3ac:	88 b3       	in	r24, 0x18	; 24
+ 3ae:	80 61       	ori	r24, 0x10	; 16
+ 3b0:	88 bb       	out	0x18, r24	; 24
+}
+ 3b2:	df 91       	pop	r29
+ 3b4:	cf 91       	pop	r28
+ 3b6:	1f 91       	pop	r17
+ 3b8:	0f 91       	pop	r16
+ 3ba:	ff 90       	pop	r15
+ 3bc:	ef 90       	pop	r14
+ 3be:	08 95       	ret
+
+000003c0 <NRF_ReadReg>:
+
+uint8_t NRF_ReadReg(uint8_t reg) { 
+	CSN_LOW(); 
+ 3c0:	98 b3       	in	r25, 0x18	; 24
+ 3c2:	9f 7e       	andi	r25, 0xEF	; 239
+ 3c4:	98 bb       	out	0x18, r25	; 24
+	SPI_Trx(reg & 0x1F); 
+ 3c6:	8f 71       	andi	r24, 0x1F	; 31
+ 3c8:	0e 94 4d 03 	call	0x69a	; 0x69a <SPI_Trx>
+	uint8_t v = SPI_Trx(0xFF); 
+ 3cc:	8f ef       	ldi	r24, 0xFF	; 255
+ 3ce:	0e 94 4d 03 	call	0x69a	; 0x69a <SPI_Trx>
+	CSN_HIGH(); 
+ 3d2:	98 b3       	in	r25, 0x18	; 24
+ 3d4:	90 61       	ori	r25, 0x10	; 16
+ 3d6:	98 bb       	out	0x18, r25	; 24
+	return v; 
+}
+ 3d8:	08 95       	ret
+
+000003da <NRF_Init_Base>:
+
+void NRF_Init_Base(void) { 
+ 3da:	0f 93       	push	r16
+ 3dc:	1f 93       	push	r17
+ 3de:	cf 93       	push	r28
+ 3e0:	df 93       	push	r29
+ 3e2:	00 d0       	rcall	.+0      	; 0x3e4 <NRF_Init_Base+0xa>
+ 3e4:	00 d0       	rcall	.+0      	; 0x3e6 <NRF_Init_Base+0xc>
+ 3e6:	1f 92       	push	r1
+ 3e8:	cd b7       	in	r28, 0x3d	; 61
+ 3ea:	de b7       	in	r29, 0x3e	; 62
+	CE_LOW(); 
+ 3ec:	88 b3       	in	r24, 0x18	; 24
+ 3ee:	8e 7f       	andi	r24, 0xFE	; 254
+ 3f0:	88 bb       	out	0x18, r24	; 24
+ 3f2:	8d eb       	ldi	r24, 0xBD	; 189
+ 3f4:	9a e0       	ldi	r25, 0x0A	; 10
+ 3f6:	01 97       	sbiw	r24, 0x01	; 1
+ 3f8:	f1 f7       	brne	.-4      	; 0x3f6 <NRF_Init_Base+0x1c>
+ 3fa:	00 c0       	rjmp	.+0      	; 0x3fc <NRF_Init_Base+0x22>
+ 3fc:	00 00       	nop
+	_delay_ms(11); 
+	
+	NRF_WriteReg(0x01, 0x00); 
+ 3fe:	60 e0       	ldi	r22, 0x00	; 0
+ 400:	81 e0       	ldi	r24, 0x01	; 1
+ 402:	0e 94 a7 01 	call	0x34e	; 0x34e <NRF_WriteReg>
+	NRF_WriteReg(0x04, 0x00); 
+ 406:	60 e0       	ldi	r22, 0x00	; 0
+ 408:	84 e0       	ldi	r24, 0x04	; 4
+ 40a:	0e 94 a7 01 	call	0x34e	; 0x34e <NRF_WriteReg>
+	NRF_WriteReg(0x05, 100);  
+ 40e:	64 e6       	ldi	r22, 0x64	; 100
+ 410:	85 e0       	ldi	r24, 0x05	; 5
+ 412:	0e 94 a7 01 	call	0x34e	; 0x34e <NRF_WriteReg>
+	NRF_WriteReg(0x06, 0x00); 
+ 416:	60 e0       	ldi	r22, 0x00	; 0
+ 418:	86 e0       	ldi	r24, 0x06	; 6
+ 41a:	0e 94 a7 01 	call	0x34e	; 0x34e <NRF_WriteReg>
+	
+	const uint8_t addr[5] = {'W','L','K','0','1'}; 
+ 41e:	85 e0       	ldi	r24, 0x05	; 5
+ 420:	e0 e6       	ldi	r30, 0x60	; 96
+ 422:	f0 e0       	ldi	r31, 0x00	; 0
+ 424:	de 01       	movw	r26, r28
+ 426:	11 96       	adiw	r26, 0x01	; 1
+ 428:	01 90       	ld	r0, Z+
+ 42a:	0d 92       	st	X+, r0
+ 42c:	8a 95       	dec	r24
+ 42e:	e1 f7       	brne	.-8      	; 0x428 <__EEPROM_REGION_LENGTH__+0x28>
+	NRF_WriteBuf(0x10, addr, 5); 
+ 430:	45 e0       	ldi	r20, 0x05	; 5
+ 432:	be 01       	movw	r22, r28
+ 434:	6f 5f       	subi	r22, 0xFF	; 255
+ 436:	7f 4f       	sbci	r23, 0xFF	; 255
+ 438:	80 e1       	ldi	r24, 0x10	; 16
+ 43a:	0e 94 b8 01 	call	0x370	; 0x370 <NRF_WriteBuf>
+	
+	CSN_LOW(); 
+ 43e:	88 b3       	in	r24, 0x18	; 24
+ 440:	8f 7e       	andi	r24, 0xEF	; 239
+ 442:	88 bb       	out	0x18, r24	; 24
+	SPI_Trx(0x20 | 0x0A); 
+ 444:	8a e2       	ldi	r24, 0x2A	; 42
+ 446:	0e 94 4d 03 	call	0x69a	; 0x69a <SPI_Trx>
+	for(int i = 0; i < 5; i++) { 
+ 44a:	00 e0       	ldi	r16, 0x00	; 0
+ 44c:	10 e0       	ldi	r17, 0x00	; 0
+ 44e:	0b c0       	rjmp	.+22     	; 0x466 <__EEPROM_REGION_LENGTH__+0x66>
+		SPI_Trx(addr[i]); 
+ 450:	e1 e0       	ldi	r30, 0x01	; 1
+ 452:	f0 e0       	ldi	r31, 0x00	; 0
+ 454:	ec 0f       	add	r30, r28
+ 456:	fd 1f       	adc	r31, r29
+ 458:	e0 0f       	add	r30, r16
+ 45a:	f1 1f       	adc	r31, r17
+ 45c:	80 81       	ld	r24, Z
+ 45e:	0e 94 4d 03 	call	0x69a	; 0x69a <SPI_Trx>
+	const uint8_t addr[5] = {'W','L','K','0','1'}; 
+	NRF_WriteBuf(0x10, addr, 5); 
+	
+	CSN_LOW(); 
+	SPI_Trx(0x20 | 0x0A); 
+	for(int i = 0; i < 5; i++) { 
+ 462:	0f 5f       	subi	r16, 0xFF	; 255
+ 464:	1f 4f       	sbci	r17, 0xFF	; 255
+ 466:	05 30       	cpi	r16, 0x05	; 5
+ 468:	11 05       	cpc	r17, r1
+ 46a:	94 f3       	brlt	.-28     	; 0x450 <__EEPROM_REGION_LENGTH__+0x50>
+		SPI_Trx(addr[i]); 
+	}
+	CSN_HIGH(); 
+ 46c:	88 b3       	in	r24, 0x18	; 24
+ 46e:	80 61       	ori	r24, 0x10	; 16
+ 470:	88 bb       	out	0x18, r24	; 24
+	
+	NRF_WriteReg(0x11, 1); 
+ 472:	61 e0       	ldi	r22, 0x01	; 1
+ 474:	81 e1       	ldi	r24, 0x11	; 17
+ 476:	0e 94 a7 01 	call	0x34e	; 0x34e <NRF_WriteReg>
+ 47a:	0f 90       	pop	r0
+ 47c:	0f 90       	pop	r0
+ 47e:	0f 90       	pop	r0
+ 480:	0f 90       	pop	r0
+ 482:	0f 90       	pop	r0
+ 484:	df 91       	pop	r29
+ 486:	cf 91       	pop	r28
+ 488:	1f 91       	pop	r17
+ 48a:	0f 91       	pop	r16
+ 48c:	08 95       	ret
 
 0000048e <OLED_Cmd>:
-	{0x21,0x41,0x45,0x4B,0x31}, {0x18,0x14,0x12,0x7F,0x10}, {0x27,0x45,0x45,0x45,0x39}, {0x3C,0x4A,0x49,0x49,0x30},
-	{0x01,0x71,0x09,0x05,0x03}, {0x36,0x49,0x49,0x49,0x36}, {0x06,0x49,0x49,0x29,0x1E} 
-};
-
-
-void OLED_Cmd(uint8_t cmd) { 
  48e:	cf 93       	push	r28
  490:	c8 2f       	mov	r28, r24
-	TWI_Start(); 
  492:	0e 94 5b 03 	call	0x6b6	; 0x6b6 <TWI_Start>
-	TWI_Write(OLED_ADDR); 
  496:	88 e7       	ldi	r24, 0x78	; 120
  498:	0e 94 64 03 	call	0x6c8	; 0x6c8 <TWI_Write>
-	TWI_Write(0x00); // 0x00 indica COMANDO
  49c:	80 e0       	ldi	r24, 0x00	; 0
  49e:	0e 94 64 03 	call	0x6c8	; 0x6c8 <TWI_Write>
-	TWI_Write(cmd); 
  4a2:	8c 2f       	mov	r24, r28
  4a4:	0e 94 64 03 	call	0x6c8	; 0x6c8 <TWI_Write>
-	TWI_Stop(); 
  4a8:	0e 94 61 03 	call	0x6c2	; 0x6c2 <TWI_Stop>
-}
  4ac:	cf 91       	pop	r28
  4ae:	08 95       	ret
 
 000004b0 <OLED_SetCursor>:
-
-void OLED_SetCursor(uint8_t p, uint8_t c) { 
  4b0:	cf 93       	push	r28
  4b2:	c6 2f       	mov	r28, r22
-	OLED_Cmd(0xB0 | p); 
  4b4:	80 6b       	ori	r24, 0xB0	; 176
  4b6:	0e 94 47 02 	call	0x48e	; 0x48e <OLED_Cmd>
-	OLED_Cmd(0x00 | (c & 0x0F)); 
  4ba:	8c 2f       	mov	r24, r28
  4bc:	8f 70       	andi	r24, 0x0F	; 15
  4be:	0e 94 47 02 	call	0x48e	; 0x48e <OLED_Cmd>
-	OLED_Cmd(0x10 | ((c >> 4) & 0x0F)); 
  4c2:	8c 2f       	mov	r24, r28
  4c4:	82 95       	swap	r24
  4c6:	8f 70       	andi	r24, 0x0F	; 15
  4c8:	80 61       	ori	r24, 0x10	; 16
  4ca:	0e 94 47 02 	call	0x48e	; 0x48e <OLED_Cmd>
-}
  4ce:	cf 91       	pop	r28
  4d0:	08 95       	ret
 
@@ -893,126 +868,73 @@ void OLED_SetCursor(uint8_t p, uint8_t c) {
  4d8:	f1 f7       	brne	.-4      	; 0x4d6 <OLED_Init+0x4>
  4da:	00 c0       	rjmp	.+0      	; 0x4dc <OLED_Init+0xa>
  4dc:	00 00       	nop
-
-void OLED_Init(void) { 
-	_delay_ms(100); 
-	OLED_Cmd(0xAE); // Display OFF
  4de:	8e ea       	ldi	r24, 0xAE	; 174
  4e0:	0e 94 47 02 	call	0x48e	; 0x48e <OLED_Cmd>
-	OLED_Cmd(0x20); // Addressing mode
  4e4:	80 e2       	ldi	r24, 0x20	; 32
  4e6:	0e 94 47 02 	call	0x48e	; 0x48e <OLED_Cmd>
-	OLED_Cmd(0x00); // Horizontal addressing mode
  4ea:	80 e0       	ldi	r24, 0x00	; 0
  4ec:	0e 94 47 02 	call	0x48e	; 0x48e <OLED_Cmd>
-	OLED_Cmd(0xA8); // Multiplex ratio
  4f0:	88 ea       	ldi	r24, 0xA8	; 168
  4f2:	0e 94 47 02 	call	0x48e	; 0x48e <OLED_Cmd>
-	OLED_Cmd(0x1F); // 32 lines
  4f6:	8f e1       	ldi	r24, 0x1F	; 31
  4f8:	0e 94 47 02 	call	0x48e	; 0x48e <OLED_Cmd>
-	OLED_Cmd(0xDA); // COM pins
  4fc:	8a ed       	ldi	r24, 0xDA	; 218
  4fe:	0e 94 47 02 	call	0x48e	; 0x48e <OLED_Cmd>
-	OLED_Cmd(0x02); 
  502:	82 e0       	ldi	r24, 0x02	; 2
  504:	0e 94 47 02 	call	0x48e	; 0x48e <OLED_Cmd>
-	OLED_Cmd(0xA1); // Segment remap
  508:	81 ea       	ldi	r24, 0xA1	; 161
  50a:	0e 94 47 02 	call	0x48e	; 0x48e <OLED_Cmd>
-	OLED_Cmd(0xC8); // COM output scan direction
  50e:	88 ec       	ldi	r24, 0xC8	; 200
  510:	0e 94 47 02 	call	0x48e	; 0x48e <OLED_Cmd>
-	OLED_Cmd(0x8D); // Charge pump
  514:	8d e8       	ldi	r24, 0x8D	; 141
  516:	0e 94 47 02 	call	0x48e	; 0x48e <OLED_Cmd>
-	OLED_Cmd(0x14); // Enable charge pump
  51a:	84 e1       	ldi	r24, 0x14	; 20
  51c:	0e 94 47 02 	call	0x48e	; 0x48e <OLED_Cmd>
-	OLED_Cmd(0xAF); // Display ON
  520:	8f ea       	ldi	r24, 0xAF	; 175
  522:	0e 94 47 02 	call	0x48e	; 0x48e <OLED_Cmd>
  526:	08 95       	ret
 
 00000528 <OLED_Fill>:
-}
-
-void OLED_Fill(uint8_t pat) { 
  528:	1f 93       	push	r17
  52a:	cf 93       	push	r28
  52c:	df 93       	push	r29
  52e:	18 2f       	mov	r17, r24
-	OLED_SetCursor(0, 0); 
  530:	60 e0       	ldi	r22, 0x00	; 0
  532:	80 e0       	ldi	r24, 0x00	; 0
  534:	0e 94 58 02 	call	0x4b0	; 0x4b0 <OLED_SetCursor>
-	TWI_Start(); 
  538:	0e 94 5b 03 	call	0x6b6	; 0x6b6 <TWI_Start>
-	TWI_Write(OLED_ADDR); 
  53c:	88 e7       	ldi	r24, 0x78	; 120
  53e:	0e 94 64 03 	call	0x6c8	; 0x6c8 <TWI_Write>
-	TWI_Write(0x40); // 0x40 indica DATOS
  542:	80 e4       	ldi	r24, 0x40	; 64
  544:	0e 94 64 03 	call	0x6c8	; 0x6c8 <TWI_Write>
-	
-	for(int i = 0; i < 512; i++) { 
  548:	c0 e0       	ldi	r28, 0x00	; 0
  54a:	d0 e0       	ldi	r29, 0x00	; 0
  54c:	04 c0       	rjmp	.+8      	; 0x556 <OLED_Fill+0x2e>
-		TWI_Write(pat); 
  54e:	81 2f       	mov	r24, r17
  550:	0e 94 64 03 	call	0x6c8	; 0x6c8 <TWI_Write>
-	OLED_SetCursor(0, 0); 
-	TWI_Start(); 
-	TWI_Write(OLED_ADDR); 
-	TWI_Write(0x40); // 0x40 indica DATOS
-	
-	for(int i = 0; i < 512; i++) { 
  554:	21 96       	adiw	r28, 0x01	; 1
  556:	c1 15       	cp	r28, r1
  558:	82 e0       	ldi	r24, 0x02	; 2
  55a:	d8 07       	cpc	r29, r24
  55c:	c4 f3       	brlt	.-16     	; 0x54e <OLED_Fill+0x26>
-		TWI_Write(pat); 
-	}
-	
-	TWI_Stop(); 
  55e:	0e 94 61 03 	call	0x6c2	; 0x6c2 <TWI_Stop>
-}
  562:	df 91       	pop	r29
  564:	cf 91       	pop	r28
  566:	1f 91       	pop	r17
  568:	08 95       	ret
 
 0000056a <OLED_Expandir_Pixeles>:
-
-// --- MOTOR DE TEXTO GIGANTE (Escala x4) ---
-uint8_t OLED_Expandir_Pixeles(uint8_t bits) { 
  56a:	98 2f       	mov	r25, r24
-	uint8_t res = 0; 
-	if (bits & 0x01) res |= 0x0F; 
  56c:	80 fd       	sbrc	r24, 0
  56e:	02 c0       	rjmp	.+4      	; 0x574 <OLED_Expandir_Pixeles+0xa>
-	TWI_Stop(); 
-}
-
-// --- MOTOR DE TEXTO GIGANTE (Escala x4) ---
-uint8_t OLED_Expandir_Pixeles(uint8_t bits) { 
-	uint8_t res = 0; 
  570:	80 e0       	ldi	r24, 0x00	; 0
  572:	01 c0       	rjmp	.+2      	; 0x576 <OLED_Expandir_Pixeles+0xc>
-	if (bits & 0x01) res |= 0x0F; 
  574:	8f e0       	ldi	r24, 0x0F	; 15
-	if (bits & 0x02) res |= 0xF0; 
  576:	91 fd       	sbrc	r25, 1
  578:	80 6f       	ori	r24, 0xF0	; 240
-	return res; 
-}
  57a:	08 95       	ret
 
 0000057c <OLED_PrintGigante>:
-
-void OLED_PrintGigante(const char *str, uint8_t offset_x) { 
  57c:	cf 92       	push	r12
  57e:	df 92       	push	r13
  580:	ef 92       	push	r14
@@ -1023,72 +945,43 @@ void OLED_PrintGigante(const char *str, uint8_t offset_x) {
  58a:	df 93       	push	r29
  58c:	8c 01       	movw	r16, r24
  58e:	d6 2e       	mov	r13, r22
-	uint8_t col = offset_x; 
-	
-	while(*str) { 
  590:	68 c0       	rjmp	.+208    	; 0x662 <OLED_PrintGigante+0xe6>
-		char c = *str++; 
  592:	0f 5f       	subi	r16, 0xFF	; 255
  594:	1f 4f       	sbci	r17, 0xFF	; 255
-		uint8_t idx = 0; 
-		
-		if (c == 'R') idx = 4; 
  596:	82 35       	cpi	r24, 0x52	; 82
  598:	31 f0       	breq	.+12     	; 0x5a6 <OLED_PrintGigante+0x2a>
-		else if (c == 'T') idx = 6; 
  59a:	84 35       	cpi	r24, 0x54	; 84
  59c:	41 f0       	breq	.+16     	; 0x5ae <OLED_PrintGigante+0x32>
-		else if (c == 'X') idx = 7; 
  59e:	88 35       	cpi	r24, 0x58	; 88
  5a0:	59 f0       	breq	.+22     	; 0x5b8 <OLED_PrintGigante+0x3c>
-void OLED_PrintGigante(const char *str, uint8_t offset_x) { 
-	uint8_t col = offset_x; 
-	
-	while(*str) { 
-		char c = *str++; 
-		uint8_t idx = 0; 
  5a2:	e1 2c       	mov	r14, r1
  5a4:	0d c0       	rjmp	.+26     	; 0x5c0 <OLED_PrintGigante+0x44>
-		
-		if (c == 'R') idx = 4; 
  5a6:	68 94       	set
  5a8:	ee 24       	eor	r14, r14
  5aa:	e2 f8       	bld	r14, 2
  5ac:	09 c0       	rjmp	.+18     	; 0x5c0 <OLED_PrintGigante+0x44>
-		else if (c == 'T') idx = 6; 
  5ae:	0f 2e       	mov	r0, r31
  5b0:	f6 e0       	ldi	r31, 0x06	; 6
  5b2:	ef 2e       	mov	r14, r31
  5b4:	f0 2d       	mov	r31, r0
  5b6:	04 c0       	rjmp	.+8      	; 0x5c0 <OLED_PrintGigante+0x44>
-		else if (c == 'X') idx = 7; 
  5b8:	0f 2e       	mov	r0, r31
  5ba:	f7 e0       	ldi	r31, 0x07	; 7
  5bc:	ef 2e       	mov	r14, r31
  5be:	f0 2d       	mov	r31, r0
-		
-		for (uint8_t page = 0; page < 4; page++) { 
  5c0:	f1 2c       	mov	r15, r1
  5c2:	49 c0       	rjmp	.+146    	; 0x656 <OLED_PrintGigante+0xda>
-			OLED_SetCursor(page, col); 
  5c4:	6d 2d       	mov	r22, r13
  5c6:	8f 2d       	mov	r24, r15
  5c8:	0e 94 58 02 	call	0x4b0	; 0x4b0 <OLED_SetCursor>
-			
-			TWI_Start(); 
  5cc:	0e 94 5b 03 	call	0x6b6	; 0x6b6 <TWI_Start>
-			TWI_Write(OLED_ADDR); 
  5d0:	88 e7       	ldi	r24, 0x78	; 120
  5d2:	0e 94 64 03 	call	0x6c8	; 0x6c8 <TWI_Write>
-			TWI_Write(0x40); 
  5d6:	80 e4       	ldi	r24, 0x40	; 64
  5d8:	0e 94 64 03 	call	0x6c8	; 0x6c8 <TWI_Write>
-			
-			for (int i = 0; i < 5; i++) { 
  5dc:	c0 e0       	ldi	r28, 0x00	; 0
  5de:	d0 e0       	ldi	r29, 0x00	; 0
  5e0:	28 c0       	rjmp	.+80     	; 0x632 <OLED_PrintGigante+0xb6>
-				uint8_t col_original = pgm_read_byte(&(font[idx][i])); 
  5e2:	8e 2d       	mov	r24, r14
  5e4:	90 e0       	ldi	r25, 0x00	; 0
  5e6:	fc 01       	movw	r30, r24
@@ -1103,7 +996,6 @@ void OLED_PrintGigante(const char *str, uint8_t offset_x) {
  5f8:	ec 5a       	subi	r30, 0xAC	; 172
  5fa:	ff 4f       	sbci	r31, 0xFF	; 255
  5fc:	84 91       	lpm	r24, Z
-				uint8_t bits = (col_original >> (page * 2)) & 0x03; 
  5fe:	2f 2d       	mov	r18, r15
  600:	30 e0       	ldi	r19, 0x00	; 0
  602:	22 0f       	add	r18, r18
@@ -1114,85 +1006,40 @@ void OLED_PrintGigante(const char *str, uint8_t offset_x) {
  60c:	87 95       	ror	r24
  60e:	2a 95       	dec	r18
  610:	e2 f7       	brpl	.-8      	; 0x60a <OLED_PrintGigante+0x8e>
-				uint8_t pixel_expandido = OLED_Expandir_Pixeles(bits); 
  612:	83 70       	andi	r24, 0x03	; 3
  614:	0e 94 b5 02 	call	0x56a	; 0x56a <OLED_Expandir_Pixeles>
  618:	c8 2e       	mov	r12, r24
-				
-				TWI_Write(pixel_expandido); 
  61a:	0e 94 64 03 	call	0x6c8	; 0x6c8 <TWI_Write>
-				TWI_Write(pixel_expandido); 
  61e:	8c 2d       	mov	r24, r12
  620:	0e 94 64 03 	call	0x6c8	; 0x6c8 <TWI_Write>
-				TWI_Write(pixel_expandido); 
  624:	8c 2d       	mov	r24, r12
  626:	0e 94 64 03 	call	0x6c8	; 0x6c8 <TWI_Write>
-				TWI_Write(pixel_expandido); 
  62a:	8c 2d       	mov	r24, r12
  62c:	0e 94 64 03 	call	0x6c8	; 0x6c8 <TWI_Write>
-			
-			TWI_Start(); 
-			TWI_Write(OLED_ADDR); 
-			TWI_Write(0x40); 
-			
-			for (int i = 0; i < 5; i++) { 
  630:	21 96       	adiw	r28, 0x01	; 1
  632:	c5 30       	cpi	r28, 0x05	; 5
  634:	d1 05       	cpc	r29, r1
  636:	ac f2       	brlt	.-86     	; 0x5e2 <OLED_PrintGigante+0x66>
-				TWI_Write(pixel_expandido); 
-				TWI_Write(pixel_expandido); 
-				TWI_Write(pixel_expandido); 
-			}
-			
-			TWI_Write(0x00); 
  638:	80 e0       	ldi	r24, 0x00	; 0
  63a:	0e 94 64 03 	call	0x6c8	; 0x6c8 <TWI_Write>
-			TWI_Write(0x00); 
  63e:	80 e0       	ldi	r24, 0x00	; 0
  640:	0e 94 64 03 	call	0x6c8	; 0x6c8 <TWI_Write>
-			TWI_Write(0x00); 
  644:	80 e0       	ldi	r24, 0x00	; 0
  646:	0e 94 64 03 	call	0x6c8	; 0x6c8 <TWI_Write>
-			TWI_Write(0x00); 
  64a:	80 e0       	ldi	r24, 0x00	; 0
  64c:	0e 94 64 03 	call	0x6c8	; 0x6c8 <TWI_Write>
-			TWI_Stop(); 
  650:	0e 94 61 03 	call	0x6c2	; 0x6c2 <TWI_Stop>
-		
-		if (c == 'R') idx = 4; 
-		else if (c == 'T') idx = 6; 
-		else if (c == 'X') idx = 7; 
-		
-		for (uint8_t page = 0; page < 4; page++) { 
  654:	f3 94       	inc	r15
  656:	83 e0       	ldi	r24, 0x03	; 3
  658:	8f 15       	cp	r24, r15
  65a:	08 f0       	brcs	.+2      	; 0x65e <OLED_PrintGigante+0xe2>
  65c:	b3 cf       	rjmp	.-154    	; 0x5c4 <OLED_PrintGigante+0x48>
-			TWI_Write(0x00); 
-			TWI_Write(0x00); 
-			TWI_Write(0x00); 
-			TWI_Stop(); 
-		}
-		col += 24; 
  65e:	e8 e1       	ldi	r30, 0x18	; 24
  660:	de 0e       	add	r13, r30
-}
-
-void OLED_PrintGigante(const char *str, uint8_t offset_x) { 
-	uint8_t col = offset_x; 
-	
-	while(*str) { 
  662:	f8 01       	movw	r30, r16
  664:	80 81       	ld	r24, Z
  666:	81 11       	cpse	r24, r1
  668:	94 cf       	rjmp	.-216    	; 0x592 <OLED_PrintGigante+0x16>
-			TWI_Write(0x00); 
-			TWI_Stop(); 
-		}
-		col += 24; 
-	}
  66a:	df 91       	pop	r29
  66c:	cf 91       	pop	r28
  66e:	1f 91       	pop	r17
@@ -1204,95 +1051,57 @@ void OLED_PrintGigante(const char *str, uint8_t offset_x) {
  67a:	08 95       	ret
 
 0000067c <SPI_Init>:
-#include "SPI.h"
-
-// --- FUNCIONES SPI Y NRF24L01+ ---
-void SPI_Init(void) { 
-	DDRB |= (1 << PB5) | (1 << PB7) | (1 << PB4) | (1 << PB0); 
  67c:	87 b3       	in	r24, 0x17	; 23
  67e:	81 6b       	ori	r24, 0xB1	; 177
  680:	87 bb       	out	0x17, r24	; 23
-	DDRB &= ~(1 << PB6); 
  682:	87 b3       	in	r24, 0x17	; 23
  684:	8f 7b       	andi	r24, 0xBF	; 191
  686:	87 bb       	out	0x17, r24	; 23
-	CSN_HIGH(); 
  688:	88 b3       	in	r24, 0x18	; 24
  68a:	80 61       	ori	r24, 0x10	; 16
  68c:	88 bb       	out	0x18, r24	; 24
-	CE_LOW(); 
  68e:	88 b3       	in	r24, 0x18	; 24
  690:	8e 7f       	andi	r24, 0xFE	; 254
  692:	88 bb       	out	0x18, r24	; 24
-	SPCR = (1 << SPE) | (1 << MSTR) | (1 << SPR0); 
  694:	81 e5       	ldi	r24, 0x51	; 81
  696:	8d b9       	out	0x0d, r24	; 13
  698:	08 95       	ret
 
 0000069a <SPI_Trx>:
-}
-
-uint8_t SPI_Trx(uint8_t data) { 
-	SPDR = data; 
  69a:	8f b9       	out	0x0f, r24	; 15
-	while(!(SPSR & (1 << SPIF))); 
  69c:	77 9b       	sbis	0x0e, 7	; 14
  69e:	fe cf       	rjmp	.-4      	; 0x69c <SPI_Trx+0x2>
-	return SPDR; 
  6a0:	8f b1       	in	r24, 0x0f	; 15
  6a2:	08 95       	ret
 
 000006a4 <TWI_Init>:
-#include "TWI.h"
-
-// --- FUNCIONES I2C (OLED) ---
-void TWI_Init(void) { 
-	PORTC |= (1 << PC0) | (1 << PC1); // Activa las resistencias pull-up internas en SDA y SCL
  6a4:	85 b3       	in	r24, 0x15	; 21
  6a6:	83 60       	ori	r24, 0x03	; 3
  6a8:	85 bb       	out	0x15, r24	; 21
-	TWBR = 72; // Configura la velocidad del bus I2C
  6aa:	88 e4       	ldi	r24, 0x48	; 72
  6ac:	80 b9       	out	0x00, r24	; 0
-	TWSR = 0x00; // Configura el prescaler del bus I2C a 1
  6ae:	11 b8       	out	0x01, r1	; 1
-	TWCR = (1 << TWEN); // Habilita el m�dulo I2C
  6b0:	84 e0       	ldi	r24, 0x04	; 4
  6b2:	86 bf       	out	0x36, r24	; 54
  6b4:	08 95       	ret
 
 000006b6 <TWI_Start>:
-}
-
-void TWI_Start(void) { 
-	TWCR = (1 << TWINT) | (1 << TWSTA) | (1 << TWEN); 
  6b6:	84 ea       	ldi	r24, 0xA4	; 164
  6b8:	86 bf       	out	0x36, r24	; 54
-	while(!(TWCR & (1 << TWINT))); 
  6ba:	06 b6       	in	r0, 0x36	; 54
  6bc:	07 fe       	sbrs	r0, 7
  6be:	fd cf       	rjmp	.-6      	; 0x6ba <TWI_Start+0x4>
-}
  6c0:	08 95       	ret
 
 000006c2 <TWI_Stop>:
-
-void TWI_Stop(void) { 
-	TWCR = (1 << TWINT) | (1 << TWSTO) | (1 << TWEN); 
  6c2:	84 e9       	ldi	r24, 0x94	; 148
  6c4:	86 bf       	out	0x36, r24	; 54
  6c6:	08 95       	ret
 
 000006c8 <TWI_Write>:
-}
-
-void TWI_Write(uint8_t data) { 
-	TWDR = data; 
  6c8:	83 b9       	out	0x03, r24	; 3
-	TWCR = (1 << TWINT) | (1 << TWEN); 
  6ca:	84 e8       	ldi	r24, 0x84	; 132
  6cc:	86 bf       	out	0x36, r24	; 54
-	while(!(TWCR & (1 << TWINT))); 
  6ce:	06 b6       	in	r0, 0x36	; 54
  6d0:	07 fe       	sbrs	r0, 7
  6d2:	fd cf       	rjmp	.-6      	; 0x6ce <TWI_Write+0x6>
